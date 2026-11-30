@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHIBI-DROP // Interactive Gacha & Live Display Shelf</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg-main: #fff8f2;
+    --bg-panel: #ffffff;
+    --ink: #2b2129;
+    --ink-muted: #7a6874;
+    --accent-pink: #ff6b9d;
+    --accent-pink-dark: #e0487b;
+    --accent-mint: #4ecdc4;
+    --accent-gold: #ffb703;
+    --accent-purple: #9b5de5;
+    --border: #2b2129;
+    --r-color: #6c757d;
+    --sr-color: #3a86ff;
+    --ssr-color: #ff9f1c;
+    --ur-color: #ff006e;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka', sans-serif;
+    background-color: var(--bg-main);
+    background-image: radial-gradient(#ffd6e5 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  header {
+    background: var(--bg-panel);
+    border-bottom: 3px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: var(--accent-pink);
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 var(--border);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: 0.5px;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .currency-pill {
+    background: #fff3cd;
+    border: 2.5px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 3px 3px 0 var(--border);
+  }
+
+  .star-icon {
+    color: #ff9f1c;
+    font-size: 1.2rem;
+  }
+
+  .sound-btn {
+    background: var(--bg-panel);
+    border: 2.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--border);
+    transition: transform 0.1s;
+  }
+
+  .sound-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+  }
+
+  /* LIVE DISPLAY SHELF (TOP HERO) */
+  .display-section {
+    background: var(--bg-panel);
+    border: 3px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .display-header {
+    padding: 12px 18px;
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #fdf2f7;
+  }
+
+  .display-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theme-switchers {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .theme-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .theme-btn.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .shelf-stage {
+    position: relative;
+    height: 290px;
+    width: 100%;
+    transition: background 0.4s ease;
+    overflow: hidden;
+  }
+
+  /* Shelf Themes */
+  .shelf-stage.theme-pastel {
+    background: linear-gradient(180deg, #ffeef6 0%, #fff6e9 78%, #e8c39e 78%, #d4a373 100%);
+  }
+
+  .shelf-stage.theme-konbini {
+    background: linear-gradient(180deg, #1b1528 0%, #2d1f47 78%, #3c3a47 78%, #26242e 100%);
+  }
+
+  .shelf-stage.theme-rainy {
+    background: linear-gradient(180deg, #33415c 0%, #5c677d 78%, #7d8597 78%, #5c677d 100%);
+  }
+
+  /* Decorative shelf ledges */
+  .wall-ledge {
+    position: absolute;
+    top: 105px;
+    left: 8%;
+    width: 34%;
+    height: 14px;
+    background: #d4a373;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.12);
+    pointer-events: none;
+  }
+
+  .wall-ledge.right {
+    left: auto;
+    right: 8%;
+    top: 125px;
+  }
+
+  .theme-konbini .wall-ledge {
+    background: #ff2a85;
+    box-shadow: 0 0 14px rgba(255, 42, 133, 0.6);
+  }
+
+  .theme-rainy .wall-ledge {
+    background: #979dac;
+  }
+
+  .shelf-hint {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 0.8rem;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    pointer-events: none;
+  }
+
+  .empty-shelf-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    font-weight: 600;
+    pointer-events: none;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .theme-konbini .empty-shelf-msg,
+  .theme-rainy .empty-shelf-msg {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  /* Draggable Display Figurines */
+  .display-item {
+    position: absolute;
+    width: 78px;
+    height: 86px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 5;
+  }
+
+  .display-item:active {
+    cursor: grabbing;
+    transform: scale(1.12);
+    z-index: 30;
+  }
+
+  .display-item .sprite-emoji {
+    font-size: 3rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 0 rgba(0,0,0,0.18));
+    transition: transform 0.2s;
+  }
+
+  .display-item .item-tag {
+    margin-top: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: #fff;
+    color: var(--ink);
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    white-space: nowrap;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .display-item.rarity-SSR .sprite-emoji,
+  .display-item.rarity-UR .sprite-emoji {
+    animation: floatIdle 2.4s ease-in-out infinite;
+  }
+
+  .display-item.rarity-UR::after {
+    content: "✦";
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    color: var(--ur-color);
+    font-size: 1.1rem;
+    animation: spinSparkle 3s linear infinite;
+  }
+
+  .display-item.bounce-react .sprite-emoji {
+    animation: popBoing 0.45s ease;
+  }
+
+  @keyframes floatIdle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes spinSparkle {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.3); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes popBoing {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.35) rotate(-8deg); }
+    70% { transform: scale(0.9) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* BOTTOM WORKSPACE GRID */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 860px) {
+    .workspace-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 3px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 12px 18px;
+    border-bottom: 3px solid var(--border);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tasks-panel .panel-header {
+    background: #e6fcf5;
+  }
+
+  .gacha-panel .panel-header {
+    background: #fff0f6;
+  }
+
+  /* MINI-TASK TABS & ARENA */
+  .task-tabs {
+    display: flex;
+    border-bottom: 2.5px solid var(--border);
+    background: #f8f9fa;
+  }
+
+  .task-tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-right: 2px solid var(--border);
+    background: transparent;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .task-tab:last-child {
+    border-right: none;
+  }
+
+  .task-tab.active {
+    background: #fff;
+    color: var(--accent-pink-dark);
+    box-shadow: inset 0 -3px 0 var(--accent-pink);
+  }
+
+  .task-arena {
+    padding: 20px;
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+  }
+
+  .task-desc {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+    max-width: 380px;
+  }
+
+  /* Task 1: Pet the Sleepy Cat */
+  .pet-target {
+    font-size: 4.5rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+    display: inline-block;
+    padding: 10px;
+  }
+
+  .pet-target:active {
+    transform: scale(0.88);
+  }
+
+  .progress-bar-wrap {
+    width: 240px;
+    height: 18px;
+    background: #eee;
+    border: 2.5px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-mint);
+    transition: width 0.15s;
+  }
+
+  /* Task 2: Boba Pour */
+  .boba-cup {
+    width: 90px;
+    height: 135px;
+    border: 3px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 22px 22px;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    margin: 8px auto;
+  }
+
+  .boba-liquid {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: linear-gradient(180deg, #e6b89c 0%, #c68b59 100%);
+    transition: height 0.05s linear;
+  }
+
+  .boba-target-zone {
+    position: absolute;
+    bottom: 70%;
+    height: 16%;
+    left: 0;
+    right: 0;
+    border-top: 2px dashed var(--accent-pink-dark);
+    border-bottom: 2px dashed var(--accent-pink-dark);
+    background: rgba(255, 107, 157, 0.18);
+    pointer-events: none;
+  }
+
+  .action-btn {
+    background: var(--accent-mint);
+    color: var(--ink);
+    border: 2.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 22px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--border);
+    margin-top: 10px;
+  }
+
+  .action-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* Task 3: Desk Tidy (Click scattered mess) */
+  .mess-board {
+    width: 100%;
+    height: 165px;
+    background: #fff9ec;
+    border: 2.5px dashed var(--border);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mess-item {
+    position: absolute;
+    font-size: 2rem;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+  }
+
+  .mess-item:hover {
+    transform: scale(1.2) rotate(8deg);
+  }
+
+  /* GACHA MACHINE PANEL */
+  .series-selector {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 2.5px solid var(--border);
+    background: #fff;
+    overflow-x: auto;
+  }
+
+  .series-pill {
+    flex: 1;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    background: #f8f9fa;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    min-width: 120px;
+  }
+
+  .series-pill.active {
+    background: #ffe3ec;
+    border-color: var(--border);
+    box-shadow: 3px 3px 0 var(--border);
+    transform: translate(-1px, -1px);
+  }
+
+  .series-pill .s-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--accent-pink-dark);
+    display: block;
+  }
+
+  .series-pill .s-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: block;
+  }
+
+  .gacha-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 14px;
+  }
+
+  .capsule-globe {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3.5px solid var(--border);
+    background: radial-gradient(circle at 30% 30%, #ffffff 0%, #ffd6e5 65%, #ff9ebb 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset -8px -8px 0 rgba(0,0,0,0.08), 4px 4px 0 var(--border);
+    overflow: hidden;
+  }
+
+  .capsule-globe.shaking {
+    animation: machineShake 0.45s ease-in-out;
+  }
+
+  @keyframes machineShake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-10deg) scale(1.04); }
+    40% { transform: rotate(10deg) scale(1.04); }
+    60% { transform: rotate(-7deg); }
+    80% { transform: rotate(7deg); }
+  }
+
+  .mini-capsules {
+    font-size: 2.2rem;
+    letter-spacing: -4px;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .rates-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+  }
+
+  .rate-chip {
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    font-weight: 700;
+    background: #fff;
+  }
+
+  .pity-text {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .pull-buttons {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .pull-btn {
+    flex: 1;
+    padding: 12px;
+    border: 3px solid var(--border);
+    border-radius: 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--border);
+    transition: transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pull-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  .pull-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .pull-1 {
+    background: #fff;
+  }
+
+  .pull-3 {
+    background: var(--accent-pink);
+    color: #fff;
+  }
+
+  .pull-cost {
+    font-size: 0.8rem;
+    font-family: 'Space Mono', monospace;
+    margin-top: 2px;
+  }
+
+  /* MODAL FOR GACHA REVEAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(27, 21, 40, 0.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .reveal-card {
+    background: #fff;
+    border: 4px solid var(--border);
+    border-radius: 22px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 8px 8px 0 var(--border);
+    animation: cardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes cardPop {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .reveal-grid {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .pulled-unit {
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    width: 115px;
+    background: #fff9fc;
+    position: relative;
+  }
+
+  .pulled-unit.SSR {
+    background: linear-gradient(135deg, #fff8e7 0%, #ffe082 100%);
+    box-shadow: 0 0 15px rgba(255, 183, 3, 0.6);
+  }
+
+  .pulled-unit.UR {
+    background: linear-gradient(135deg, #ffe0f0 0%, #e0c3fc 50%, #8ec5fc 100%);
+    box-shadow: 0 0 20px rgba(255, 0, 110, 0.65);
+  }
+
+  .rarity-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+
+  .rarity-badge.R { background: var(--r-color); }
+  .rarity-badge.SR { background: var(--sr-color); }
+  .rarity-badge.SSR { background: var(--ssr-color); }
+  .rarity-badge.UR { background: var(--ur-color); }
+
+  .floating-toast {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 700;
+    color: #ff9f1c;
+    text-shadow: 1px 1px 0 var(--border);
+    font-size: 1.1rem;
+    z-index: 200;
+    animation: floatUp 0.9s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-35px); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">ART 3041 // PROTOTYPE</span>
+    <h1>CHIBI-DROP STUDIO</h1>
+  </div>
+  <div class="hud">
+    <div class="currency-pill">
+      <span class="star-icon">✦</span>
+      <span id="token-count">200</span>
+      <span style="font-size: 0.85rem; color: var(--ink-muted);">Tokens</span>
+    </div>
+    <button class="sound-btn" id="sound-toggle">🔊 SFX: ON</button>
+  </div>
+</header>
+
+<main>
+  <!-- TOP: LIVE INTERACTIVE DISPLAY SHELF -->
+  <section class="display-section">
+    <div class="display-header">
+      <div class="display-title">
+        <span>✨ Live Display Shelf</span>
+        <span id="shelf-count" style="font-size: 0.85rem; color: var(--ink-muted);">(0 items placed)</span>
+      </div>
+      <div class="theme-switchers">
+        <button class="theme-btn active" data-theme="theme-pastel">🌸 Pastel Desk</button>
+        <button class="theme-btn" data-theme="theme-konbini">🏮 Midnight Konbini</button>
+        <button class="theme-btn" data-theme="theme-rainy">🌧️ NYC Rainy Window</button>
+      </div>
+    </div>
+
+    <div class="shelf-stage theme-pastel" id="shelf-stage">
+      <div class="wall-ledge"></div>
+      <div class="wall-ledge right"></div>
+      <div class="empty-shelf-msg" id="empty-shelf-msg">
+        <div style="font-size: 2rem; margin-bottom: 6px;">📦</div>
+        <div>Your display shelf is empty!</div>
+        <div style="font-size: 0.85rem; font-weight: 400;">Complete cute mini-tasks below to earn Star Tokens and pull from the Gacha!</div>
+      </div>
+      <div class="shelf-hint">Drag figures anywhere • Click a figure to interact</div>
+    </div>
+  </section>
+
+  <!-- BOTTOM: MINI-TASKS + MULTI-SERIES GACHA -->
+  <div class="workspace-grid">
+    <!-- LEFT: CUTE MINI-TASKS -->
+    <section class="panel tasks-panel">
+      <div class="panel-header">
+        <span>🧸 Cute Mini-Tasks</span>
+        <span style="font-size: 0.82rem; color: var(--ink-muted);">Earn Tokens</span>
+      </div>
+
+      <div class="task-tabs">
+        <button class="task-tab active" data-task="pet">🐱 Purr Meter (+60✦)</button>
+        <button class="task-tab" data-task="boba">🧋 Boba Pour (+80✦)</button>
+        <button class="task-tab" data-task="tidy">✨ Desk Tidy (+75✦)</button>
+      </div>
+
+      <div class="task-arena" id="task-arena">
+        <!-- Dynamically populated by JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT: GACHA CAPSULE MACHINE -->
+    <section class="panel gacha-panel">
+      <div class="panel-header">
+        <span>🎰 Gacha Dispenser</span>
+        <span class="pity-text" id="pity-counter">SR+ Pity: 5 pulls left</span>
+      </div>
+
+      <div class="series-selector" id="series-selector">
+        <button class="series-pill active" data-series="konbini">
+          <span class="s-tag">SERIES 01</span>
+          <span class="s-name">Midnight Konbini</span>
+        </button>
+        <button class="series-pill" data-series="celestial">
+          <span class="s-tag">SERIES 02</span>
+          <span class="s-name">Celestial Buddies</span>
+        </button>
+        <button class="series-pill" data-series="nyc">
+          <span class="s-tag">LIMITED</span>
+          <span class="s-name">NYC Rainy Day</span>
+        </button>
+      </div>
+
+      <div class="gacha-body">
+        <div class="capsule-globe" id="capsule-globe">
+          <div class="mini-capsules" id="globe-preview">🍙🥤🐱<br>🏮🍡✨</div>
+        </div>
+
+        <div class="rates-bar">
+          <span class="rate-chip" style="color: var(--r-color);">R 60%</span>
+          <span class="rate-chip" style="color: var(--sr-color);">SR 25%</span>
+          <span class="rate-chip" style="color: var(--ssr-color);">SSR 12%</span>
+          <span class="rate-chip" style="color: var(--ur-color);">UR 3%</span>
+        </div>
+
+        <div class="pull-buttons">
+          <button class="pull-btn pull-1" id="pull-1-btn">
+            <span>Pull ×1</span>
+            <span class="pull-cost">100 ✦</span>
+          </button>
+          <button class="pull-btn pull-3" id="pull-3-btn">
+            <span>Pull ×3 (Bonus!)</span>
+            <span class="pull-cost">270 ✦</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- GACHA REVEAL MODAL -->
+<div class="modal-backdrop" id="reveal-modal">
+  <div class="reveal-card">
+    <h2 style="margin: 0 0 4px 0;" id="reveal-title">Capsule Opened!</h2>
+    <p style="margin: 0; font-size: 0.88rem; color: var(--ink-muted);" id="reveal-sub">Added directly to your Live Display Shelf!</p>
+    <div class="reveal-grid" id="reveal-grid"></div>
+    <button class="action-btn" style="background: var(--accent-pink); color: #fff; width: 100%;" id="close-modal-btn">
+      Arrange on Shelf ✨
+    </button>
+  </div>
+</div>
+
+<script>
+  // --- GAME STATE ---
+  let tokens = 200;
+  let pityCounter = 5;
+  let currentSeries = 'konbini';
+  let soundEnabled = true;
+  let shelfItems = [];
+
+  // --- GACHA SERIES DATABASE ---
+  const SERIES_DATA = {
+    konbini: {
+      name: "Midnight Konbini",
+      preview: "🍙🥤🐱<br>🏮🍡✨",
+      pool: [
+        { name: "Tuna Onigiri", emoji: "🍙", rarity: "R", line: "Freshly wrapped at 2 AM." },
+        { name: "Melon Soda", emoji: "🥤", rarity: "R", line: "Extra fizzy neon green." },
+        { name: "Tricolor Dango", emoji: "🍡", rarity: "R", line: "Sweet chewy skewers." },
+        { name: "Paper Lantern", emoji: "🏮", rarity: "SR", line: "Warm glow for late walks." },
+        { name: "Ramen Spirit", emoji: "🍜", rarity: "SR", line: "Steaming broth guardian." },
+        { name: "Alley Calico", emoji: "🐈", rarity: "SSR", line: "Collects shiny bottle caps." },
+        { name: "Golden Maneki", emoji: "🐱", rarity: "UR", line: "SECRET: Brings infinite luck!" }
+      ]
+    },
+    celestial: {
+      name: "Celestial Buddies",
+      preview: "🌙🐇🪐<br>⭐🔮🦄",
+      pool: [
+        { name: "Star Fragment", emoji: "⭐", rarity: "R", line: "Warm to the touch." },
+        { name: "Cloud Puff", emoji: "☁️", rarity: "R", line: "Floats 2 inches above desks." },
+        { name: "Comet Pebble", emoji: "☄️", rarity: "R", line: "Leaves tiny glitter trails." },
+        { name: "Crescent Bunny", emoji: "🐇", rarity: "SR", line: "Naps inside moonbeams." },
+        { name: "Ringed Planet", emoji: "🪐", rarity: "SR", line: "Spins gently when tapped." },
+        { name: "Oracle Orb", emoji: "🔮", rarity: "SSR", line: "Predicts cozy study vibes." },
+        { name: "Astral Pegasus", emoji: "🦄", rarity: "UR", line: "SECRET: Stardust sovereign!" }
+      ]
+    },
+    nyc: {
+      name: "NYC Rainy Day",
+      preview: "🐸☂️🥨<br>🚕🗽💧",
+      pool: [
+        { name: "Raindrop Buddy", emoji: "💧", rarity: "R", line: "Splashes on subway grates." },
+        { name: "Street Pretzel", emoji: "🥨", rarity: "R", line: "Extra coarse salt included." },
+        { name: "Coffee Cup", emoji: "☕", rarity: "R", line: "Classic blue-and-white energy." },
+        { name: "Red Umbrella", emoji: "☂️", rarity: "SR", line: "Shields tiny desk friends." },
+        { name: "Yellow Cab", emoji: "🚕", rarity: "SR", line: "Honks a polite melody." },
+        { name: "Puddle Frog", emoji: "🐸", rarity: "SSR", line: "Waiting at Prince St. station." },
+        { name: "Lady Liberty Cat", emoji: "🗽", rarity: "UR", line: "SECRET: Torch of pure cuteness!" }
+      ]
+    }
+  };
+
+  // --- WEB AUDIO SYNTHESIZER (NO EXTERNAL ASSETS NEEDED) ---
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  function playCoinSound() {
+    playTone(587.33, 'triangle', 0.1, 0);
+    playTone(880, 'triangle', 0.18, 0.08);
+  }
+
+  function playRarityChime(highestRarity) {
+    if (highestRarity === 'UR') {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 'triangle', 0.25, i * 0.07));
+    } else if (highestRarity === 'SSR') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'sine', 0.2, i * 0.08));
+    } else if (highestRarity === 'SR') {
+      playTone(523.25, 'sine', 0.15, 0);
+      playTone(783.99, 'sine', 0.2, 0.1);
+    } else {
+      playTone(440, 'sine', 0.15, 0);
+    }
+  }
+
+  // --- UI UPDATERS ---
+  function updateHUD() {
+    document.getElementById('token-count').textContent = tokens;
+    document.getElementById('pity-counter').textContent = `SR+ Pity: ${pityCounter} pulls left`;
+    document.getElementById('pull-1-btn').disabled = tokens < 100;
+    document.getElementById('pull-3-btn').disabled = tokens < 270;
+  }
+
+  function spawnFloatingText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'floating-toast';
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+
+  function addTokens(amount, event) {
+    tokens += amount;
+    playCoinSound();
+    updateHUD();
+    if (event) {
+      spawnFloatingText(event.clientX, event.clientY - 15, `+${amount} ✦`);
+    }
+  }
+
+  // --- LIVE DISPLAY SHELF LOGIC ---
+  const shelfStage = document.getElementById('shelf-stage');
+
+  function addItemToShelf(item) {
+    document.getElementById('empty-shelf-msg').style.display = 'none';
+    const el = document.createElement('div');
+    el.className = `display-item rarity-${item.rarity}`;
+    el.innerHTML = `
+      <div class="sprite-emoji">${item.emoji}</div>
+      <div class="item-tag">${item.name}</div>
+    `;
+
+    // Random initial spot on desk or ledges
+    const stageRect = shelfStage.getBoundingClientRect();
+    const maxX = Math.max(80, (stageRect.width || 700) - 95);
+    const randX = 30 + Math.floor(Math.random() * maxX);
+    const randY = 45 + Math.floor(Math.random() * 145);
+
+    el.style.left = `${randX}px`;
+    el.style.top = `${randY}px`;
+
+    // Drag & Click interaction
+    let isDragging = false;
+    let moved = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      moved = false;
+      offsetX = e.clientX - el.offsetLeft;
+      offsetY = e.clientY - el.offsetTop;
+      el.setPointerCapture(e.pointerId);
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      moved = true;
+      const maxW = shelfStage.clientWidth - el.offsetWidth;
+      const maxH = shelfStage.clientHeight - el.offsetHeight;
+      const newX = Math.max(0, Math.min(maxW, e.clientX - offsetX));
+      const newY = Math.max(0, Math.min(maxH, e.clientY - offsetY));
+      el.style.left = `${newX}px`;
+      el.style.top = `${newY}px`;
+    });
+
+    el.addEventListener('pointerup', (e) => {
+      isDragging = false;
+      if (!moved) {
+        // Trigger cute bounce + sound on click
+        el.classList.remove('bounce-react');
+        void el.offsetWidth;
+        el.classList.add('bounce-react');
+        playTone(660 + Math.random() * 220, 'sine', 0.12);
+        spawnFloatingText(e.clientX - 20, e.clientY - 25, item.emoji);
+      }
+    });
+
+    shelfStage.appendChild(el);
+    shelfItems.push(item);
+    document.getElementById('shelf-count').textContent = `(${shelfItems.length} item${shelfItems.length === 1 ? '' : 's'} placed)`;
+  }
+
+  // Shelf Theme Switcher
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      shelfStage.className = `shelf-stage ${btn.dataset.theme}`;
+      playTone(520, 'sine', 0.08);
+    });
+  });
+
+  // --- MINI-TASKS ENGINE ---
+  const taskArena = document.getElementById('task-arena');
+  let bobaInterval = null;
+
+  function renderTask(taskType) {
+    clearInterval(bobaInterval);
+
+    if (taskType === 'pet') {
+      let pets = 0;
+      const goal = 8;
+      taskArena.innerHTML = `
+        <div class="task-desc">Tap the sleepy desk cat until its purr meter is full!</div>
+        <div class="pet-target" id="cat-btn">😴</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="pet-fill"></div>
+        </div>
+        <div style="font-size: 0.85rem; margin-top: 8px; font-weight: 600;" id="pet-status">0 / ${goal} pets</div>
+      `;
+
+      const catBtn = document.getElementById('cat-btn');
+      catBtn.addEventListener('click', (e) => {
+        pets++;
+        playTone(400 + pets * 45, 'sine', 0.09);
+        catBtn.textContent = pets >= goal ? '😻' : '😺';
+        document.getElementById('pet-fill').style.width = `${Math.min(100, (pets / goal) * 100)}%`;
+        document.getElementById('pet-status').textContent = `${pets} / ${goal} pets`;
+
+        if (pets >= goal) {
+          addTokens(60, e);
+          setTimeout(() => renderTask('pet'), 550);
+        }
+      });
+    }
+
+    if (taskType === 'boba') {
+      let level = 0;
+      let pouring = false;
+      taskArena.innerHTML = `
+        <div class="task-desc">Hold <strong>Pour Tea</strong> and release inside the pink dashed line!</div>
+        <div class="boba-cup">
+          <div class="boba-liquid" id="boba-liquid"></div>
+          <div class="boba-target-zone"></div>
+        </div>
+        <button class="action-btn" id="pour-btn">Hold to Pour 🧋</button>
+        <div id="boba-msg" style="font-size: 0.85rem; margin-top: 8px; font-weight: 600; height: 18px;"></div>
+      `;
+
+      const pourBtn = document.getElementById('pour-btn');
+      const liquid = document.getElementById('boba-liquid');
+      const msg = document.getElementById('boba-msg');
+
+      const startPour = () => {
+        if (pouring) return;
+        pouring = true;
+        bobaInterval = setInterval(() => {
+          level += 2.4;
+          liquid.style.height = `${Math.min(100, level)}%`;
+          if (level >= 100) stopPour();
+        }, 30);
+      };
+
+      const stopPour = (e) => {
+        if (!pouring) return;
+        pouring = false;
+        clearInterval(bobaInterval);
+        if (level >= 68 && level <= 88) {
+          msg.textContent = "Perfect ratio! +80 Tokens!";
+          msg.style.color = "#2b9348";
+          addTokens(80, e || { clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 });
+        } else {
+          msg.textContent = level < 68 ? "Too little tea! Try again." : "Overflowed! Try again.";
+          msg.style.color = "#e0487b";
+          playTone(220, 'sawtooth', 0.15);
+        }
+        setTimeout(() => renderTask('boba'), 750);
+      };
+
+      pourBtn.addEventListener('pointerdown', startPour);
+      pourBtn.addEventListener('pointerup', stopPour);
+      pourBtn.addEventListener('pointerleave', () => { if (pouring) stopPour(); });
+    }
+
+    if (taskType === 'tidy') {
+      const clutterIcons = ['📎', '🖍️', '🩹', '🍬', '📄', '✂️'];
+      let remaining = clutterIcons.length;
+      taskArena.innerHTML = `
+        <div class="task-desc">Click all ${remaining} scattered desk items to tidy up!</div>
+        <div class="mess-board" id="mess-board"></div>
+      `;
+
+      const board = document.getElementById('mess-board');
+      clutterIcons.forEach((icon) => {
+        const item = document.createElement('div');
+        item.className = 'mess-item';
+        item.textContent = icon;
+        item.style.left = `${10 + Math.random() * 78}%`;
+        item.style.top = `${10 + Math.random() * 68}%`;
+        item.addEventListener('click', (e) => {
+          playTone(620, 'triangle', 0.07);
+          item.remove();
+          remaining--;
+          if (remaining === 0) {
+            addTokens(75, e);
+            setTimeout(() => renderTask('tidy'), 450);
+          }
+        });
+        board.appendChild(item);
+      });
+    }
+  }
+
+  document.querySelectorAll('.task-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.task-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderTask(tab.dataset.task);
+    });
+  });
+
+  // --- GACHA SYSTEM ---
+  document.querySelectorAll('.series-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.series-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentSeries = pill.dataset.series;
+      document.getElementById('globe-preview').innerHTML = SERIES_DATA[currentSeries].preview;
+      playTone(480, 'sine', 0.08);
+    });
+  });
+
+  function rollSingleItem() {
+    const pool = SERIES_DATA[currentSeries].pool;
+    let targetRarity = 'R';
+
+    if (pityCounter <= 1) {
+      targetRarity = Math.random() < 0.25 ? 'SSR' : 'SR';
+      pityCounter = 5;
+    } else {
+      const roll = Math.random() * 100;
+      if (roll < 3) targetRarity = 'UR';
+      else if (roll < 15) targetRarity = 'SSR';
+      else if (roll < 40) targetRarity = 'SR';
+      else targetRarity = 'R';
+
+      if (targetRarity === 'SR' || targetRarity === 'SSR' || targetRarity === 'UR') {
+        pityCounter = 5;
+      } else {
+        pityCounter--;
+      }
+    }
+
+    const candidates = pool.filter(i => i.rarity === targetRarity);
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function executePull(count, cost) {
+    if (tokens < cost) return;
+    tokens -= cost;
+    updateHUD();
+
+    const globe = document.getElementById('capsule-globe');
+    globe.classList.remove('shaking');
+    void globe.offsetWidth;
+    globe.classList.add('shaking');
+    playTone(320, 'square', 0.12);
+
+    setTimeout(() => {
+      const results = [];
+      for (let i = 0; i < count; i++) {
+        const item = rollSingleItem();
+        results.push(item);
+        addItemToShelf(item);
+      }
+      updateHUD();
+
+      const rankOrder = { R: 1, SR: 2, SSR: 3, UR: 4 };
+      const best = results.reduce((a, b) => rankOrder[a.rarity] > rankOrder[b.rarity] ? a : b);
+      playRarityChime(best.rarity);
+
+      const grid = document.getElementById('reveal-grid');
+      grid.innerHTML = results.map(item => `
+        <div class="pulled-unit ${item.rarity}">
+          <span class="rarity-badge ${item.rarity}">${item.rarity}</span>
+          <div style="font-size: 2.6rem; margin: 4px 0;">${item.emoji}</div>
+          <div style="font-weight: 700; font-size: 0.85rem;">${item.name}</div>
+          <div style="font-size: 0.7rem; color: var(--ink-muted); margin-top: 4px;">${item.line}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('reveal-title').textContent =
+        best.rarity === 'UR' ? '🌟 ULTRA RARE SECRET PULL! 🌟' :
+        best.rarity === 'SSR' ? '✨ SUPER SPECIAL RARE! ✨' : 'Capsule Opened!';
+
+      document.getElementById('reveal-modal').classList.add('open');
+    }, 420);
+  }
+
+  document.getElementById('pull-1-btn').addEventListener('click', () => executePull(1, 100));
+  document.getElementById('pull-3-btn').addEventListener('click', () => executePull(3, 270));
+  document.getElementById('close-modal-btn').addEventListener('click', () => {
+    document.getElementById('reveal-modal').classList.remove('open');
+  });
+
+  document.getElementById('sound-toggle').addEventListener('click', (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+  });
+
+  // Init
+  renderTask('pet');
+  updateHUD();
+</script>
+</body>
+</html>
