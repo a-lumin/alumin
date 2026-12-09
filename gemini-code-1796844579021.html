@@ -1,0 +1,3680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>chibi-drop — tabletop shelf & capsule toy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root {
+    --paper: #f7f2e8;
+    --paper-card: #fcf9f2;
+    --kraft: #efe6d5;
+    --ink: #2b2126;
+    --ink-muted: #6e5d66;
+    --accent: #c93b59;
+    --accent-soft: #f5dce1;
+    --sage: #4a7c59;
+    --sage-soft: #dfece3;
+    --ochre: #d49a35;
+    --wood-dark: #8c5a3c;
+    --wood-mid: #b87e56;
+    --wood-light: #d6a47c;
+    --line: #2b2126;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background-color: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  header {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1.5px solid rgba(43, 33, 38, 0.16);
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mascot-seal {
+    width: 42px;
+    height: 42px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lvl-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: var(--kraft);
+    color: var(--ink);
+    padding: 2px 7px;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .xp-track {
+    width: 132px;
+    height: 6px;
+    background: rgba(43, 33, 38, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 20%;
+    background: var(--sage);
+    transition: width 0.35s ease;
+  }
+
+  .hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .stat-pill.stars { background: #fbf3db; }
+
+  .nav-btn {
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.08s, background 0.15s;
+  }
+
+  .nav-btn:hover { background: var(--kraft); }
+  .nav-btn:active { transform: translateY(2px); box-shadow: none; }
+  .nav-btn.active-state { background: var(--sage-soft); border-color: var(--sage); }
+
+  main {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 20px 32px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1;
+  }
+
+  /* WOODEN SHADOWBOX DISPLAY CASE */
+  .shadowbox-outer {
+    background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    border: 2.5px solid var(--line);
+    border-radius: 20px;
+    padding: 12px;
+    box-shadow: 0 7px 0 var(--line);
+  }
+
+  .shadowbox-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 4px 10px 4px;
+    color: #fcf7ee;
+  }
+
+  .shelf-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .synergy-plaque {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    background: var(--sage-soft);
+    color: var(--sage);
+    border: 1.5px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .synergy-plaque.active { display: inline-flex; align-items: center; gap: 4px; }
+
+  .shadowbox-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .wood-tool-btn {
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .wood-tool-btn:hover { background: var(--kraft); }
+  .wood-tool-btn.active-drawer { background: var(--accent-soft); color: var(--accent); }
+
+  .room-viewport {
+    position: relative;
+    height: 355px;
+    width: 100%;
+    border: 2.5px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 10px 22px rgba(43, 33, 38, 0.16);
+    transition: filter 0.35s ease;
+  }
+
+  .room-viewport.lamp-off { filter: brightness(0.82) saturate(0.88); }
+
+  /* MODULAR WALLPAPER LAYER (Top 74%) */
+  .wall-surface {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 74%;
+    z-index: 0;
+    transition: background 0.35s ease;
+  }
+
+  .wall-stripes {
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.3) 0px, rgba(255,255,255,0.3) 26px, transparent 26px, transparent 52px),
+      linear-gradient(180deg, #f3dfd8 0%, #f9f1e6 100%);
+  }
+
+  .wall-night {
+    background:
+      radial-gradient(circle at 80% 28%, rgba(235, 194, 117, 0.22) 0%, transparent 45%),
+      linear-gradient(180deg, #211b2e 0%, #332945 100%);
+  }
+
+  .wall-sky {
+    background:
+      radial-gradient(circle at 22% 32%, rgba(255,255,255,0.85) 0%, transparent 34%),
+      radial-gradient(circle at 76% 24%, rgba(255,255,255,0.85) 0%, transparent 36%),
+      linear-gradient(180deg, #cce3ea 0%, #ebf4f5 100%);
+  }
+
+  .wall-grid {
+    background-color: #f6f1e7;
+    background-image:
+      linear-gradient(rgba(43, 33, 38, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 33, 38, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* MODULAR FLOOR / COUNTER LAYER (Bottom 26%) */
+  .floor-surface {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 26%;
+    z-index: 0;
+    transition: background 0.35s ease;
+  }
+
+  .floor-oak {
+    background: linear-gradient(180deg, #cfa278 0%, #b8875c 100%);
+  }
+
+  .floor-slate {
+    background: linear-gradient(180deg, #4c4657 0%, #363140 100%);
+  }
+
+  .floor-tatami {
+    background:
+      repeating-linear-gradient(90deg, rgba(43, 33, 38, 0.06) 0px, rgba(43, 33, 38, 0.06) 2px, transparent 2px, transparent 110px),
+      linear-gradient(180deg, #cde0cf 0%, #b3ccb6 100%);
+  }
+
+  .floor-terracotta {
+    background:
+      repeating-linear-gradient(90deg, rgba(43, 33, 38, 0.08) 0px, rgba(43, 33, 38, 0.08) 2px, transparent 2px, transparent 64px),
+      linear-gradient(180deg, #d18266 0%, #b5654a 100%);
+  }
+
+  /* Baseboard molding */
+  .room-viewport::after {
+    content: "";
+    position: absolute;
+    top: calc(74% - 9px);
+    left: 0;
+    right: 0;
+    height: 9px;
+    background: rgba(252, 249, 242, 0.72);
+    border-top: 1.5px solid var(--line);
+    border-bottom: 2px solid var(--line);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* TOGGLEABLE ROOM ACCENTS */
+  .bunting-garland {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    z-index: 5;
+    pointer-events: none;
+    display: none;
+  }
+
+  .bunting-garland.visible { display: block; }
+
+  .floor-rug {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 310px;
+    height: 44px;
+    background: #f5dce1;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 4px #fcf9f2;
+    z-index: 2;
+    pointer-events: none;
+    display: none;
+  }
+
+  .floor-rug.visible { display: block; }
+
+  /* Window & Curtain */
+  .window-curtain {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 152px;
+    height: 22px;
+    background: #e5989b;
+    border: 2px solid var(--line);
+    border-radius: 8px 8px 12px 12px;
+    z-index: 4;
+    pointer-events: none;
+    transition: background 0.35s ease;
+  }
+
+  .wall-night ~ .window-curtain { background: #4a3f5c; }
+  .wall-sky ~ .window-curtain { background: #84a98c; }
+  .wall-grid ~ .window-curtain { background: #d49a35; }
+
+  .lamp-glow-cone {
+    position: absolute;
+    top: 68px;
+    left: calc(16% - 42px);
+    width: 132px;
+    height: 190px;
+    background: radial-gradient(ellipse at top, rgba(236, 192, 107, 0.34) 0%, rgba(236, 192, 107, 0) 72%);
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.25s ease;
+  }
+
+  .lamp-off .lamp-glow-cone { opacity: 0; }
+
+  .ambient-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(125deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 52%);
+    z-index: 1;
+  }
+
+  .ambient-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .mote {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.65;
+    animation: driftMote linear infinite;
+  }
+
+  @keyframes driftMote {
+    0% { transform: translateY(10px) translateX(0px); opacity: 0; }
+    20% { opacity: 0.7; }
+    80% { opacity: 0.7; }
+    100% { transform: translateY(-85px) translateX(16px); opacity: 0; }
+  }
+
+  .cozy-lamp {
+    position: absolute;
+    top: 44px;
+    left: 16%;
+    width: 48px;
+    height: 76px;
+    cursor: pointer;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.15s;
+  }
+
+  .cozy-lamp:hover { transform: scale(1.05); }
+
+  .lamp-shade {
+    width: 44px;
+    height: 28px;
+    background: #ecc06b;
+    border: 2px solid var(--line);
+    border-radius: 14px 14px 5px 5px;
+    box-shadow: 0 0 18px rgba(236, 192, 107, 0.8);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+
+  .cozy-lamp.flickering .lamp-shade {
+    animation: bulbFlicker 0.45s steps(2, end) 2;
+  }
+
+  @keyframes bulbFlicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .lamp-off .lamp-shade {
+    background: #9c8f96;
+    box-shadow: none;
+  }
+
+  .lamp-stand { width: 5px; height: 36px; background: var(--line); }
+  .lamp-base {
+    width: 24px; height: 8px; background: var(--accent);
+    border: 2px solid var(--line); border-radius: 5px;
+  }
+
+  .desk-plant {
+    position: absolute;
+    top: 84px;
+    right: 12%;
+    width: 46px;
+    height: 52px;
+    cursor: pointer;
+    z-index: 6;
+    transition: transform 0.15s;
+    display: none;
+  }
+
+  .desk-plant.visible { display: block; }
+  .desk-plant:hover { transform: scale(1.06) rotate(2deg); }
+
+  .wall-poster {
+    position: absolute;
+    top: 30px;
+    right: 26%;
+    width: 54px;
+    height: 66px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 2px 0 var(--line);
+    cursor: pointer;
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.15s;
+  }
+
+  .wall-poster.visible { display: flex; }
+  .wall-poster:hover { transform: rotate(-2deg) scale(1.04); }
+
+  .room-window {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 110px;
+    background: #d3e6ed;
+    border: 2.5px solid var(--line);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 5px var(--paper-card), 0 4px 0 rgba(43,33,38,0.12);
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .room-window::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 47%, var(--paper-card) 47%, var(--paper-card) 53%, transparent 53%),
+                linear-gradient(0deg, transparent 47%, var(--paper-card) 47%, var(--paper-card) 53%, transparent 53%);
+  }
+
+  .wall-night ~ .room-window {
+    background: #181326;
+    box-shadow: inset 0 0 0 5px #b85d75, 0 0 18px rgba(184, 93, 117, 0.45);
+  }
+
+  .window-night-art {
+    display: none;
+    position: absolute;
+    top: 24px;
+    left: 14px;
+    z-index: 2;
+  }
+
+  .wall-night ~ .room-window .window-night-art { display: block; }
+
+  /* Asymmetric Wall Ledges */
+  .floating-shelf {
+    position: absolute;
+    top: 122px;
+    left: 5%;
+    width: 33%;
+    height: 15px;
+    background: var(--wood-light);
+    border: 2px solid var(--line);
+    border-radius: 7px;
+    box-shadow: 0 4px 0 var(--line);
+    pointer-events: none;
+    z-index: 3;
+    transition: box-shadow 0.2s, background 0.3s;
+  }
+
+  .floating-shelf.right {
+    left: auto;
+    right: 6%;
+    width: 28%;
+    top: 142px;
+  }
+
+  .floating-shelf.snap-highlight {
+    box-shadow: 0 0 0 3px #ecc06b, 0 4px 0 var(--line);
+  }
+
+  .wall-night ~ .floating-shelf { background: #b85d75; }
+  .wall-sky ~ .floating-shelf { background: var(--paper-card); }
+
+  /* Shelf Gift Star Drop */
+  .shelf-gift-star {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fbf3db;
+    border: 2px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 940;
+    animation: giftBob 1.8s ease-in-out infinite;
+  }
+
+  @keyframes giftBob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-5px) scale(1.06); }
+  }
+
+  .selection-dock {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 5px 9px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 3px 0 var(--line);
+    z-index: 950;
+  }
+
+  .selection-dock.visible { display: flex; }
+
+  .dock-name {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+
+  .dock-btn {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dock-btn:hover { background: var(--kraft); }
+  .dock-btn.store:hover { background: var(--accent-soft); color: var(--accent); }
+
+  .room-corner-controls {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 950;
+  }
+
+  .corner-pill {
+    background: rgba(252, 249, 242, 0.94);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+    color: var(--ink);
+  }
+
+  .corner-pill:hover { background: var(--kraft); }
+
+  .help-popover {
+    position: absolute;
+    bottom: 42px;
+    right: 12px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    box-shadow: 0 4px 0 var(--line);
+    z-index: 960;
+    display: none;
+    max-width: 265px;
+  }
+
+  .help-popover.open { display: block; }
+
+  /* DRAWERS INSIDE SHADOWBOX (ROOM CUSTOMIZER & TOY BOX) */
+  .shadowbox-drawer {
+    display: none;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    margin-top: 10px;
+    padding: 12px 14px;
+  }
+
+  .shadowbox-drawer.open { display: block; }
+
+  .customizer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .customizer-grid { grid-template-columns: 1fr; }
+  }
+
+  .cust-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cust-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .swatch-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .swatch-btn {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .swatch-btn.active {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: inline-block;
+  }
+
+  .toybox-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .toybox-filters {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-chip.active { background: var(--sage-soft); color: var(--sage); }
+
+  .toybox-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-height: 40px;
+    align-items: center;
+  }
+
+  .stored-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .stored-pill:hover { background: var(--sage-soft); }
+
+  .r-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    display: inline-block;
+  }
+
+  .r-dot.R { background: #8c8287; }
+  .r-dot.SR { background: #4a7c59; }
+  .r-dot.SSR { background: #d49a35; }
+  .r-dot.UR { background: #c93b59; }
+
+  /* FIGURINES & PLACEABLE FURNITURE */
+  .chibi-toy {
+    position: absolute;
+    width: 86px;
+    height: 98px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: grab;
+    transition: left 0.36s cubic-bezier(0.22, 1.38, 0.36, 1), top 0.36s cubic-bezier(0.22, 1.38, 0.36, 1), transform 0.12s;
+  }
+
+  .chibi-toy.dragging-now {
+    transition: transform 0.08s;
+  }
+
+  .chibi-toy.is-furniture {
+    width: 112px;
+    height: 84px;
+  }
+
+  .chibi-toy.is-furniture .toy-pedestal {
+    width: 96px;
+    height: 62px;
+  }
+
+  .chibi-toy.is-furniture .toy-svg-wrap,
+  .chibi-toy.is-furniture .toy-svg-inner {
+    width: 92px;
+    height: 60px;
+  }
+
+  .chibi-toy.is-furniture .toy-shadow {
+    width: 78px;
+  }
+
+  .chibi-toy.perch-flash .toy-svg-wrap {
+    filter: drop-shadow(0 0 8px rgba(236, 192, 107, 0.95));
+  }
+
+  .chibi-toy.selected .toy-pedestal {
+    filter: drop-shadow(0 0 6px rgba(201, 59, 89, 0.85));
+  }
+
+  .chibi-toy:active {
+    cursor: grabbing;
+    transform: scale(1.09) rotate(-1.5deg);
+    z-index: 999 !important;
+  }
+
+  .toy-pedestal {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toy-svg-wrap {
+    width: 66px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 0 rgba(43, 33, 38, 0.2));
+    position: relative;
+  }
+
+  .anim-breathe .toy-svg-wrap { animation: cozyBreathe 3.8s ease-in-out infinite; }
+  .anim-sway .toy-svg-wrap { animation: gentleSway 3.4s ease-in-out infinite; transform-origin: bottom center; }
+  .anim-hop .toy-svg-wrap { animation: happyHop 2.7s ease-in-out infinite; }
+  .anim-float .toy-svg-wrap { animation: slowFloat 3.2s ease-in-out infinite; }
+  .anim-still .toy-svg-wrap { animation: none; }
+
+  .toy-svg-inner {
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .chibi-toy.flipped .toy-svg-inner { transform: scaleX(-1); }
+
+  @keyframes cozyBreathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.03, 0.98); }
+  }
+
+  @keyframes gentleSway {
+    0%, 100% { transform: rotate(-2.5deg); }
+    50% { transform: rotate(2.5deg); }
+  }
+
+  @keyframes happyHop {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-5px); }
+  }
+
+  @keyframes slowFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(1.5deg); }
+  }
+
+  .toy-shadow {
+    position: absolute;
+    bottom: 0px;
+    width: 46px;
+    height: 9px;
+    background: rgba(43, 33, 38, 0.18);
+    border-radius: 50%;
+    z-index: -1;
+  }
+
+  .toy-nameplate {
+    margin-top: 3px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    background: var(--paper-card);
+    color: var(--ink);
+    padding: 1px 8px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 2px 0 var(--line);
+    white-space: nowrap;
+    max-width: 108px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 0.15s, transform 0.15s;
+    pointer-events: none;
+  }
+
+  .room-viewport.show-all-labels .toy-nameplate,
+  .chibi-toy:hover .toy-nameplate,
+  .chibi-toy.selected .toy-nameplate {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .chibi-toy.rarity-SR .toy-nameplate { background: var(--sage-soft); border-color: var(--sage); }
+  .chibi-toy.rarity-SSR .toy-nameplate { background: #fbf0d9; border-color: var(--ochre); }
+  .chibi-toy.rarity-UR .toy-nameplate { background: var(--accent-soft); border-color: var(--accent); }
+
+  .ur-crown-svg {
+    position: absolute;
+    top: -12px;
+    width: 22px;
+    height: 15px;
+    animation: crownFloat 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .chibi-toy.squish .toy-svg-wrap { animation: jellySquish 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  @keyframes crownFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-3px) rotate(4deg); }
+  }
+
+  @keyframes jellySquish {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.24, 0.82); }
+    60% { transform: scale(0.9, 1.14); }
+    100% { transform: scale(1, 1); }
+  }
+
+  .speech-bubble {
+    position: absolute;
+    top: -32px;
+    background: var(--paper-card);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 0.69rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 var(--line);
+    animation: popFade 1.65s ease forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @keyframes popFade {
+    0% { opacity: 0; transform: translateY(5px); }
+    18% { opacity: 1; transform: translateY(0); }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-8px); }
+  }
+
+  .empty-room-guide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 20px;
+    z-index: 4;
+  }
+
+  .guide-card {
+    background: rgba(252, 249, 242, 0.94);
+    border: 2px dashed rgba(43, 33, 38, 0.45);
+    border-radius: 14px;
+    padding: 14px 22px;
+    max-width: 330px;
+  }
+
+  .lower-deck {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .lower-deck { grid-template-columns: 1fr; }
+  }
+
+  .notepad-panel {
+    background: var(--kraft);
+    border: 2.5px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 6px 0 var(--line);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .notepad-top {
+    padding: 12px 18px;
+    border-bottom: 2px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #e6dac3;
+  }
+
+  .notepad-top h2 {
+    margin: 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .bonus-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    background: #fbf3db;
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .bonus-pill.active { display: inline-block; }
+
+  .quest-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1.5px dashed rgba(43, 33, 38, 0.3);
+    overflow-x: auto;
+  }
+
+  .quest-tab {
+    flex: 1;
+    min-width: 84px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper-card);
+    padding: 6px 6px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .quest-tab.active {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+    transform: translateY(1px);
+  }
+
+  .reward-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+  }
+
+  .minigame-stage {
+    padding: 20px 18px;
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex: 1;
+    position: relative;
+    background-image: linear-gradient(rgba(43, 33, 38, 0.05) 1px, transparent 1px);
+    background-size: 100% 28px;
+  }
+
+  .game-prompt {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .twist-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    background: var(--paper-card);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 10px;
+    color: var(--ink-muted);
+  }
+
+  .mochi-creature {
+    width: 94px;
+    height: 94px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: transform 0.14s ease, box-shadow 0.15s ease;
+  }
+
+  .mochi-creature.golden-beat {
+    box-shadow: 0 0 0 4px #ecc06b, 0 0 16px rgba(212, 154, 53, 0.65);
+    background: rgba(236, 192, 107, 0.22);
+  }
+
+  .flour-puff {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fcf9f2;
+    border: 1px solid rgba(43, 33, 38, 0.35);
+    pointer-events: none;
+    animation: puffOut 0.55s ease-out forwards;
+  }
+
+  @keyframes puffOut {
+    0% { opacity: 0.9; transform: translate(0, 0) scale(0.8); }
+    100% { opacity: 0; transform: translate(var(--dx, 14px), var(--dy, -18px)) scale(1.4); }
+  }
+
+  .heart-meter {
+    width: 220px;
+    height: 16px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 14px;
+  }
+
+  .heart-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.15s ease;
+  }
+
+  .cup-frame {
+    width: 98px;
+    height: 134px;
+    border: 2.5px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 22px 22px;
+    background: var(--paper-card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cup-frame.shiver {
+    animation: cupShiver 0.14s infinite;
+  }
+
+  @keyframes cupShiver {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(2px); }
+  }
+
+  .tea-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: #76a665;
+  }
+
+  .tea-bubble {
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(252, 249, 242, 0.72);
+    animation: riseBubble 0.9s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes riseBubble {
+    0% { transform: translateY(0); opacity: 0.8; }
+    100% { transform: translateY(-42px); opacity: 0; }
+  }
+
+  .pour-pct-readout {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    background: var(--paper-card);
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    z-index: 4;
+  }
+
+  .boba-pearls {
+    position: absolute;
+    bottom: 6px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    z-index: 2;
+  }
+
+  .boba-pearl-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .sweet-spot {
+    position: absolute;
+    bottom: 64%;
+    height: 22%;
+    left: 0;
+    right: 0;
+    background: rgba(201, 59, 89, 0.16);
+    border-top: 2px dashed var(--accent);
+    border-bottom: 2px dashed var(--accent);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: var(--accent);
+    transition: bottom 0.25s ease;
+  }
+
+  .sweet-spot::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 50%;
+    height: 1.5px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .sweet-spot.in-zone {
+    background: rgba(74, 124, 89, 0.25);
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+
+  .star-box {
+    width: 100%;
+    height: 170px;
+    background: #241d30;
+    border: 2.5px solid var(--line);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+
+  .star-box.mist-stun {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .falling-star {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.65s ease-in-out;
+  }
+
+  .falling-star::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid #ecc06b;
+    animation: shrinkRing 2.6s linear forwards;
+  }
+
+  .falling-star.comet::before {
+    border-color: #e5989b;
+    border-width: 2px;
+  }
+
+  .falling-star.decoy::before {
+    border-color: #9c8f96;
+    border-style: dashed;
+  }
+
+  @keyframes shrinkRing {
+    0% { transform: scale(1.2); opacity: 0.9; }
+    100% { transform: scale(0.45); opacity: 0.2; }
+  }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 60px);
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .match-grid.five-pairs {
+    grid-template-columns: repeat(5, 54px);
+    gap: 6px;
+  }
+
+  .match-card {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-card);
+    box-shadow: 0 2px 0 var(--line);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    color: var(--ink-muted);
+    transition: transform 0.16s ease, background 0.15s;
+  }
+
+  .match-card.flipping {
+    transform: scaleX(0.18);
+  }
+
+  .match-grid.five-pairs .match-card {
+    width: 54px;
+    height: 54px;
+  }
+
+  .match-card.matched {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+  }
+
+  .tactile-btn {
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 2px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--line);
+    margin-top: 12px;
+  }
+
+  .tactile-btn:active { transform: translateY(3px); box-shadow: none; }
+
+  .machine-station {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    position: relative;
+  }
+
+  .series-tabs {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .series-tab {
+    flex: 1;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 9px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  .series-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .series-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .series-name {
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .gashapon-sculpture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 2px 0 10px 0;
+  }
+
+  .gacha-cap {
+    width: 84px;
+    height: 18px;
+    background: var(--accent);
+    border: 2.5px solid var(--line);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .gacha-globe {
+    width: 180px;
+    height: 158px;
+    border-radius: 44% 44% 34% 34%;
+    border: 2.5px solid var(--line);
+    background: radial-gradient(circle at 28% 24%, rgba(255,255,255,0.92) 0%, #f7e6ea 58%, #ebd0d7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset -10px -8px 0 rgba(43, 33, 38, 0.07);
+    overflow: hidden;
+  }
+
+  .gacha-globe.wobble { animation: domeWobble 0.55s ease-in-out; }
+
+  @keyframes domeWobble {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-9deg) scale(1.03); }
+    40% { transform: rotate(9deg) scale(1.03); }
+    60% { transform: rotate(-5deg); }
+    80% { transform: rotate(5deg); }
+  }
+
+  .capsule-pile {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 5px;
+    justify-items: center;
+    align-items: center;
+  }
+
+  .gacha-pedestal {
+    width: 154px;
+    height: 50px;
+    background: var(--accent);
+    border: 2.5px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 20px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    box-shadow: 0 6px 0 var(--line);
+  }
+
+  .crank-knob {
+    width: 26px;
+    height: 26px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    position: relative;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .crank-knob.turning { transform: rotate(360deg); }
+
+  .crank-knob::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -3px;
+    right: -3px;
+    height: 4px;
+    background: var(--line);
+    transform: translateY(-50%);
+  }
+
+  .chute-door {
+    width: 34px;
+    height: 24px;
+    background: var(--ink);
+    border-radius: 6px;
+  }
+
+  .machine-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  .recent-pulls-strip {
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--ink-muted);
+    background: rgba(43, 33, 38, 0.04);
+    border-radius: 8px;
+    padding: 5px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rates-popover {
+    position: absolute;
+    bottom: 115px;
+    right: 12px;
+    background: var(--paper-card);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    box-shadow: 0 4px 0 var(--line);
+    z-index: 40;
+    display: none;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rates-popover.open { display: flex; }
+
+  .odd-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+  }
+
+  .pull-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .spin-btn {
+    flex: 1;
+    border: 2.5px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.08s;
+  }
+
+  .spin-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+  .spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .spin-btn.single { background: var(--paper-card); color: var(--ink); }
+  .spin-btn.multi { background: var(--accent); color: #fff; }
+
+  .cost-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    margin-top: 2px;
+    opacity: 0.9;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 33, 38, 0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 120;
+    padding: 16px;
+  }
+
+  .overlay.show { display: flex; }
+
+  .dialog-box {
+    background: var(--paper-card);
+    border: 2.5px solid var(--line);
+    border-radius: 18px;
+    max-width: 470px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 8px 0 var(--line);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .dialog-box h2 {
+    margin: 0 0 4px 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.25rem;
+  }
+
+  .loot-cards {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .loot-card {
+    width: 126px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 8px;
+    background: var(--paper);
+    box-shadow: 0 3px 0 var(--line);
+    position: relative;
+  }
+
+  .loot-card.SR { background: var(--sage-soft); }
+  .loot-card.SSR { background: #fbf0d9; }
+  .loot-card.UR { background: var(--accent-soft); }
+
+  .new-pill {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    background: var(--sage);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    padding: 2px 6px;
+    border: 1.5px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .furn-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.54rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    display: block;
+    margin-top: 3px;
+  }
+
+  .r-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    display: inline-block;
+  }
+
+  .r-tag.R { background: #7a6f75; }
+  .r-tag.SR { background: var(--sage); }
+  .r-tag.SSR { background: var(--ochre); }
+  .r-tag.UR { background: var(--accent); }
+
+  .dex-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+    background: var(--paper);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+  }
+
+  .dex-slot {
+    aspect-ratio: 1;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dex-slot.locked {
+    background: #eae2d3;
+    opacity: 0.4;
+    filter: grayscale(1);
+  }
+
+  .caption-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    margin: 12px 0 4px 0;
+    outline: none;
+  }
+
+  .pop-particle {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+    z-index: 250;
+    animation: particleRise 0.8s ease-out forwards;
+  }
+
+  @keyframes particleRise {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-38px); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <div class="mascot-seal" id="mascot-face"></div>
+    <div class="title-block">
+      <h1>chibi-drop <span class="lvl-tag" id="lvl-badge">LV.1</span></h1>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="hud-controls">
+    <div class="stat-pill" id="combo-pill">STREAK ×1</div>
+    <div class="stat-pill stars">
+      <svg width="13" height="13" viewBox="0 0 16 16"><polygon points="8,1 10,6 15,6 11,9 12.5,14 8,11 3.5,14 5,9 1,6 6,6" fill="#d49a35" stroke="#2b2126" stroke-width="1.3"/></svg>
+      <span id="token-display">200</span>
+    </div>
+    <button class="nav-btn" id="bgm-btn">BGM</button>
+    <button class="nav-btn" id="dex-btn">Catalog (<span id="dex-counter">0/24</span>)</button>
+    <button class="nav-btn" id="sfx-btn">SFX: On</button>
+  </div>
+</header>
+
+<main>
+  <section class="shadowbox-outer">
+    <div class="shadowbox-header">
+      <div class="shelf-heading">
+        <span>Display Shelf</span>
+        <span class="synergy-plaque" id="synergy-chip">Set bonus</span>
+      </div>
+
+      <div class="shadowbox-toolbar">
+        <button class="wood-tool-btn" id="btn-customize">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>
+          Room Style
+        </button>
+        <button class="wood-tool-btn" id="btn-toybox">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="12" height="9" rx="1.5"/><path d="M1 3h14v2H1z"/></svg>
+          Box (<span id="boxed-count">0</span>)
+        </button>
+        <button class="wood-tool-btn" id="btn-tidy-shelf">Arrange</button>
+        <button class="wood-tool-btn" id="btn-snapshot">Postcard</button>
+      </div>
+    </div>
+
+    <div class="room-viewport" id="room-viewport">
+      <div class="wall-surface wall-stripes" id="wall-surface"></div>
+      <div class="floor-surface floor-oak" id="floor-surface"></div>
+
+      <div class="ambient-light"></div>
+      <div class="lamp-glow-cone"></div>
+      <div class="ambient-layer" id="ambient-layer"></div>
+
+      <svg class="bunting-garland" id="bunting-garland" viewBox="0 0 800 32" preserveAspectRatio="none">
+        <path d="M0 4 Q200 22 400 4 Q600 22 800 4" fill="none" stroke="#2b2126" stroke-width="2"/>
+        <circle cx="100" cy="11" r="4" fill="#ecc06b" stroke="#2b2126" stroke-width="1.5"/>
+        <circle cx="200" cy="13" r="4" fill="#c93b59" stroke="#2b2126" stroke-width="1.5"/>
+        <circle cx="300" cy="11" r="4" fill="#84a98c" stroke="#2b2126" stroke-width="1.5"/>
+        <circle cx="500" cy="11" r="4" fill="#ecc06b" stroke="#2b2126" stroke-width="1.5"/>
+        <circle cx="600" cy="13" r="4" fill="#c93b59" stroke="#2b2126" stroke-width="1.5"/>
+        <circle cx="700" cy="11" r="4" fill="#84a98c" stroke="#2b2126" stroke-width="1.5"/>
+      </svg>
+
+      <div class="floor-rug" id="floor-rug"></div>
+
+      <div class="window-curtain"></div>
+
+      <div class="room-window">
+        <svg class="window-night-art" width="44" height="36" viewBox="0 0 44 36">
+          <path d="M18 4 A12 12 0 1 0 30 22 A9 9 0 1 1 18 4 Z" fill="#ecc06b" stroke="#2b2126" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="34" cy="10" r="1.8" fill="#fcf9f2"/>
+        </svg>
+      </div>
+
+      <div class="cozy-lamp" id="cozy-lamp" title="Toggle lamp">
+        <div class="lamp-shade"></div>
+        <div class="lamp-stand"></div>
+        <div class="lamp-base"></div>
+      </div>
+
+      <div class="wall-poster visible" id="wall-poster" title="Cycle print">
+        <span style="color:var(--accent); font-family:'JetBrains Mono',monospace; font-size:0.52rem; font-weight:700;">DEC</span>
+        <div id="poster-art-slot" style="width:28px; height:28px; display:flex; align-items:center; justify-content:center;"></div>
+      </div>
+
+      <div class="desk-plant visible" id="desk-plant" title="Desk sprout">
+        <svg viewBox="0 0 64 64" width="44" height="44">
+          <path d="M20 38 L44 38 L40 58 L24 58 Z" fill="#cfa278" stroke="#2b2126" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="17" y="34" width="30" height="6" rx="2" fill="#b87e56" stroke="#2b2126" stroke-width="2.2"/>
+          <path d="M32 34 Q20 20 14 26 Q24 32 32 34 Z" fill="#6b9e78" stroke="#2b2126" stroke-width="2.2"/>
+          <path d="M32 34 Q44 18 50 25 Q40 32 32 34 Z" fill="#4a7c59" stroke="#2b2126" stroke-width="2.2"/>
+          <path d="M32 34 L32 12" stroke="#2b2126" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="32" cy="11" r="3.5" fill="#c93b59" stroke="#2b2126" stroke-width="1.8"/>
+        </svg>
+      </div>
+
+      <div class="floating-shelf" id="shelf-left"></div>
+      <div class="floating-shelf right" id="shelf-right"></div>
+
+      <div class="empty-room-guide" id="empty-guide">
+        <div class="guide-card">
+          <div style="font-family:'Fraunces',serif; font-weight:700; font-size:0.98rem;">Shelf is empty</div>
+          <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:4px;">
+            Complete a mini-task on the notepad to earn stars, or open Room Style to place starter furniture.
+          </div>
+        </div>
+      </div>
+
+      <div class="selection-dock" id="selection-dock">
+        <span class="dock-name" id="selected-toy-name">Toy</span>
+        <button class="dock-btn" id="dock-flip-btn" title="Mirror (F)">Flip</button>
+        <button class="dock-btn store" id="dock-store-btn" title="Put in box (Del)">Store</button>
+      </div>
+
+      <div class="room-corner-controls">
+        <button class="corner-pill" id="btn-toggle-labels">Labels: Hover</button>
+        <button class="corner-pill" id="btn-room-help" title="Controls">?</button>
+      </div>
+
+      <div class="help-popover" id="help-popover">
+        <strong>Shelf controls</strong><br>
+        Flick or drag figures onto wall ledges, floor, or <strong>furniture tops</strong>.<br>
+        Tap the lamp 5× fast to make it flicker; tap figures repeatedly for extra lines &amp; pair notes.<br>
+        Every 5 tasks drops a star token onto the shelf.
+      </div>
+    </div>
+
+    <div class="shadowbox-drawer" id="customizer-drawer">
+      <div class="customizer-grid">
+        <div class="cust-group">
+          <span class="cust-label">Wallpaper</span>
+          <div class="swatch-row" id="wall-swatches">
+            <button class="swatch-btn active" data-wall="wall-stripes"><span class="color-dot" style="background:#f3dfd8;"></span>Stripe</button>
+            <button class="swatch-btn" data-wall="wall-grid"><span class="color-dot" style="background:#f6f1e7;"></span>Graph</button>
+            <button class="swatch-btn" data-wall="wall-sky"><span class="color-dot" style="background:#cce3ea;"></span>Day Sky</button>
+            <button class="swatch-btn" data-wall="wall-night"><span class="color-dot" style="background:#211b2e;"></span>Midnight</button>
+          </div>
+        </div>
+
+        <div class="cust-group">
+          <span class="cust-label">Floor & Surface</span>
+          <div class="swatch-row" id="floor-swatches">
+            <button class="swatch-btn active" data-floor="floor-oak"><span class="color-dot" style="background:#cfa278;"></span>Oak</button>
+            <button class="swatch-btn" data-floor="floor-terracotta"><span class="color-dot" style="background:#d18266;"></span>Clay</button>
+            <button class="swatch-btn" data-floor="floor-tatami"><span class="color-dot" style="background:#cde0cf;"></span>Tatami</button>
+            <button class="swatch-btn" data-floor="floor-slate"><span class="color-dot" style="background:#4c4657;"></span>Slate</button>
+          </div>
+        </div>
+
+        <div class="cust-group">
+          <span class="cust-label">Accents & Starter Furniture</span>
+          <div class="swatch-row" id="prop-toggles">
+            <button class="swatch-btn active" data-prop="plant">Sprout</button>
+            <button class="swatch-btn active" data-prop="poster">Print</button>
+            <button class="swatch-btn" data-prop="rug">Rug</button>
+            <button class="swatch-btn" data-prop="bunting">Lights</button>
+            <button class="swatch-btn" id="btn-spawn-stool" title="Add wooden stool">+ Stool</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shadowbox-drawer" id="toybox-drawer">
+      <div class="toybox-header">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>Toy Box</span>
+          <div class="toybox-filters" id="toybox-filters">
+            <button class="filter-chip active" data-filter="all">All</button>
+            <button class="filter-chip" data-filter="furniture">Furniture</button>
+            <button class="filter-chip" data-filter="konbini">Konbini</button>
+            <button class="filter-chip" data-filter="celestial">Starlight</button>
+            <button class="filter-chip" data-filter="nyc">NYC</button>
+          </div>
+        </div>
+        <button class="wood-tool-btn" id="btn-pack-all" style="font-size:0.72rem; padding:3px 8px;">Pack all</button>
+      </div>
+      <div class="toybox-grid" id="toybox-grid"></div>
+    </div>
+  </section>
+
+  <div class="lower-deck">
+    <section class="notepad-panel">
+      <div class="notepad-top">
+        <h2>Task Notepad</h2>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="bonus-pill" id="bonus-pill">2× BONUS ROUND</span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--ink-muted);" id="round-counter">ROUND 1</span>
+        </div>
+      </div>
+
+      <div class="quest-tabs">
+        <button class="quest-tab active" data-game="mochi">
+          <span>Knead</span>
+          <span class="reward-tag" id="tag-mochi">+60</span>
+        </button>
+        <button class="quest-tab" data-game="boba">
+          <span>Matcha</span>
+          <span class="reward-tag" id="tag-boba">+85</span>
+        </button>
+        <button class="quest-tab" data-game="stars">
+          <span>Night Sky</span>
+          <span class="reward-tag" id="tag-stars">+75</span>
+        </button>
+        <button class="quest-tab" data-game="match">
+          <span>Pairs</span>
+          <span class="reward-tag" id="tag-match">+90</span>
+        </button>
+      </div>
+
+      <div class="minigame-stage" id="minigame-stage"></div>
+    </section>
+
+    <section class="machine-station">
+      <div class="series-tabs" id="banner-strip">
+        <button class="series-tab active" data-series="konbini">
+          <span class="series-meta"><span>01</span><span id="prog-konbini">0/8</span></span>
+          <span class="series-name">Konbini</span>
+        </button>
+        <button class="series-tab" data-series="celestial">
+          <span class="series-meta"><span>02</span><span id="prog-celestial">0/8</span></span>
+          <span class="series-name">Starlight</span>
+        </button>
+        <button class="series-tab" data-series="nyc">
+          <span class="series-meta"><span>03</span><span id="prog-nyc">0/8</span></span>
+          <span class="series-name">NYC Rain</span>
+        </button>
+      </div>
+
+      <div class="gashapon-sculpture">
+        <div class="gacha-cap"></div>
+        <div class="gacha-globe" id="dome-glass">
+          <div class="capsule-pile" id="capsule-pile"></div>
+        </div>
+        <div class="gacha-pedestal">
+          <div class="crank-knob" id="crank-dial"></div>
+          <div class="chute-door"></div>
+        </div>
+      </div>
+
+      <div class="machine-footer-bar">
+        <span id="pity-badge">SR+ guarantee in 5</span>
+        <button class="corner-pill" id="btn-rates-toggle" style="padding:2px 8px;">Odds</button>
+      </div>
+
+      <div class="recent-pulls-strip" id="recent-pulls-strip">
+        <span>Recent:</span>
+        <span id="recent-pulls-text" style="font-weight:700; color:var(--ink);">None yet</span>
+      </div>
+
+      <div class="rates-popover" id="rates-popover">
+        <span class="odd-pill">R 60%</span>
+        <span class="odd-pill" style="background:var(--sage-soft);">SR 25%</span>
+        <span class="odd-pill" style="background:#fbf0d9;">SSR 12%</span>
+        <span class="odd-pill" style="background:var(--accent-soft);">UR 3%</span>
+      </div>
+
+      <div class="pull-row">
+        <button class="spin-btn single" id="btn-pull-1">
+          <span>Turn ×1</span>
+          <span class="cost-label">100 stars</span>
+        </button>
+        <button class="spin-btn multi" id="btn-pull-3">
+          <span>Turn ×3</span>
+          <span class="cost-label">270 stars</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="overlay" id="loot-overlay">
+  <div class="dialog-box">
+    <h2 id="modal-heading">Capsule opened</h2>
+    <p style="margin:0; font-size:0.84rem; color:var(--ink-muted);">Added to your display shelf.</p>
+    <div class="loot-cards" id="loot-cards"></div>
+    <button class="tactile-btn" style="background:var(--accent); color:#fff; width:100%;" id="btn-close-loot">
+      Place on shelf
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="snapshot-overlay">
+  <div class="dialog-box" style="max-width:400px;">
+    <h2>Save shelf postcard</h2>
+    <p style="margin:0; font-size:0.84rem; color:var(--ink-muted);">Stamp a short label onto the corner of your PNG:</p>
+    <input type="text" class="caption-input" id="snapshot-caption-input" maxlength="34" value="2 AM konbini shelf">
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button class="tactile-btn" style="background:var(--sage-soft); flex:1;" id="btn-confirm-snapshot">Download PNG</button>
+      <button class="tactile-btn" id="btn-cancel-snapshot">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="dex-overlay">
+  <div class="dialog-box" style="max-width:560px; text-align:left;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Series Catalog (<span id="modal-dex-count">0/24</span>)</h2>
+      <span class="lvl-tag">3 SERIES + FURNITURE</span>
+    </div>
+    <p style="font-size:0.82rem; color:var(--ink-muted); margin:4px 0 0 0;">
+      Complete sets across Midnight Konbini, Starlight Plush, and NYC Rain—including perchable room furniture.
+    </p>
+    <div class="dex-grid" id="mini-dex-grid"></div>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="tactile-btn" style="background:var(--sage-soft); flex:1;" id="btn-close-dex">
+        Close
+      </button>
+      <button class="tactile-btn" style="background:var(--accent-soft); color:var(--accent);" id="btn-reset-save">
+        Reset data
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function makeSvg(inner, w = 60, h = 60, vb = "0 0 64 64") {
+    return `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  }
+
+  const UR_CROWN_SVG = `<svg class="ur-crown-svg" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 16 L6 6 L11 11 L14 4 L17 11 L22 6 L24 16 Z" fill="#ecc06b" stroke="#2b2126" stroke-width="2" stroke-linejoin="round"/>
+  </svg>`;
+
+  const SPRITES = {
+    onigiri: makeSvg(`<path d="M32 11 C41 11 53 45 52 51 C51 55 13 55 12 51 C11 45 23 11 32 11 Z" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6"/><path d="M23 41 L41 41 L42 54 L22 54 Z" fill="#2b2126"/><circle cx="25" cy="31" r="2.2" fill="#2b2126"/><circle cx="39" cy="31" r="2.2" fill="#2b2126"/><path d="M30 33 L34 33" stroke="#2b2126" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="34" r="2.6" fill="#e5989b" opacity="0.7"/><circle cx="44" cy="34" r="2.6" fill="#e5989b" opacity="0.7"/>`),
+    soda: makeSvg(`<rect x="19" y="19" width="26" height="36" rx="7" fill="#9bc1bc" stroke="#2b2126" stroke-width="2.6"/><path d="M19 27 Q32 30 45 27" stroke="#2b2126" stroke-width="2" fill="none"/><path d="M37 19 L43 9" stroke="#c93b59" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="23" r="1.8" fill="#fcf9f2"/><path d="M24 37 Q26 35 28 37 M36 37 Q38 35 40 37" stroke="#2b2126" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="42" rx="2.2" ry="2.8" fill="#c93b59"/>`),
+    dango: makeSvg(`<line x1="15" y1="49" x2="49" y2="15" stroke="#b87e56" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="42" r="8.5" fill="#84a98c" stroke="#2b2126" stroke-width="2.5"/><circle cx="32" cy="32" r="8.5" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.5"/><circle cx="42" cy="22" r="8.5" fill="#e5989b" stroke="#2b2126" stroke-width="2.5"/><circle cx="29.5" cy="31" r="1.6" fill="#2b2126"/><circle cx="34.5" cy="33" r="1.6" fill="#2b2126"/>`),
+    crate: makeSvg(`<rect x="8" y="20" width="76" height="34" rx="5" fill="#d49a35" stroke="#2b2126" stroke-width="2.6"/><line x1="8" y1="31" x2="84" y2="31" stroke="#2b2126" stroke-width="2.2"/><line x1="8" y1="43" x2="84" y2="43" stroke="#2b2126" stroke-width="2.2"/><rect x="20" y="24" width="14" height="5" rx="2" fill="#fcf9f2" stroke="#2b2126" stroke-width="1.6"/><rect x="58" y="24" width="14" height="5" rx="2" fill="#fcf9f2" stroke="#2b2126" stroke-width="1.6"/>`, 92, 60, "0 0 92 60"),
+    lantern: makeSvg(`<rect x="24" y="9" width="16" height="4" rx="1.5" fill="#2b2126"/><rect x="16" y="13" width="32" height="38" rx="13" fill="#c93b59" stroke="#2b2126" stroke-width="2.6"/><rect x="24" y="51" width="16" height="4" rx="1.5" fill="#2b2126"/><path d="M17 24 Q32 27 47 24 M17 42 Q32 45 47 42" stroke="#2b2126" stroke-width="1.8" fill="none"/><line x1="22" y1="33" x2="27" y2="33" stroke="#fcf9f2" stroke-width="2.2" stroke-linecap="round"/><line x1="37" y1="33" x2="42" y2="33" stroke="#fcf9f2" stroke-width="2.2" stroke-linecap="round"/><path d="M30 36 Q32 38 34 36" stroke="#fcf9f2" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+    ramen: makeSvg(`<path d="M12 31 L52 31 C50 51 14 51 12 31 Z" fill="#ecc06b" stroke="#2b2126" stroke-width="2.6"/><path d="M15 27 Q23 22 31 27 Q39 22 49 27" stroke="#f7f2e8" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="24" r="3.5" fill="#e5989b" stroke="#2b2126" stroke-width="1.8"/><circle cx="25" cy="40" r="2" fill="#2b2126"/><circle cx="39" cy="40" r="2" fill="#2b2126"/><path d="M29 41 Q30.5 43 32 41 Q33.5 43 35 41" stroke="#2b2126" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+    calico: makeSvg(`<path d="M16 25 L14 11 L26 19 Z M48 25 L50 11 L38 19 Z" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="32" cy="36" rx="19" ry="17" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6"/><path d="M15 27 Q23 23 25 31 Q18 33 15 27 Z" fill="#cfa278"/><circle cx="43" cy="42" r="4.5" fill="#2b2126"/><circle cx="24" cy="35" r="2.2" fill="#2b2126"/><circle cx="40" cy="35" r="2.2" fill="#2b2126"/><path d="M29 37 Q30.5 39.5 32 37.5 Q33.5 39.5 35 37" stroke="#2b2126" stroke-width="2.1" fill="none" stroke-linecap="round"/>`),
+    maneki: makeSvg(`<path d="M16 25 L14 11 L26 19 Z M48 25 L50 11 L38 19 Z" fill="#ecc06b" stroke="#2b2126" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="32" cy="36" rx="19" ry="17" fill="#ecc06b" stroke="#2b2126" stroke-width="2.6"/><ellipse cx="32" cy="47" rx="7.5" ry="5.5" fill="#c93b59" stroke="#2b2126" stroke-width="2"/><path d="M22 34 Q25 31 28 34 M36 34 Q39 31 42 34" stroke="#2b2126" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M30 38 Q32 40 34 38" stroke="#2b2126" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+
+    star: makeSvg(`<polygon points="32,9 38,23 53,25 42,35 45,50 32,43 19,50 22,35 11,25 26,23" fill="#ecc06b" stroke="#2b2126" stroke-width="2.6" stroke-linejoin="round"/><circle cx="27" cy="32" r="2" fill="#2b2126"/><circle cx="37" cy="32" r="2" fill="#2b2126"/><path d="M30 35 L34 35" stroke="#2b2126" stroke-width="2" stroke-linecap="round"/>`),
+    cloud: makeSvg(`<path d="M18 46 Q11 46 11 38 Q11 31 18 30 Q20 21 29 21 Q38 21 41 29 Q51 29 51 38 Q51 46 44 46 Z" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6"/><line x1="23" y1="36" x2="27" y2="36" stroke="#2b2126" stroke-width="2.2" stroke-linecap="round"/><line x1="37" y1="36" x2="41" y2="36" stroke="#2b2126" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="39" r="1.6" fill="#2b2126"/>`),
+    comet: makeSvg(`<path d="M14 16 Q28 16 36 24 L24 36 Q16 28 14 16 Z" fill="#b8d8d8" stroke="#2b2126" stroke-width="2.2"/><circle cx="38" cy="38" r="14.5" fill="#e5989b" stroke="#2b2126" stroke-width="2.6"/><circle cx="34" cy="37" r="2" fill="#2b2126"/><circle cx="43" cy="37" r="2" fill="#2b2126"/><path d="M37 40 Q38.5 42 40 40" stroke="#2b2126" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+    cushion: makeSvg(`<ellipse cx="46" cy="40" rx="38" ry="15" fill="#9c89b8" stroke="#2b2126" stroke-width="2.6"/><ellipse cx="46" cy="36" rx="34" ry="11" fill="#b8a1c9" stroke="#2b2126" stroke-width="1.8"/><circle cx="46" cy="36" r="4" fill="#ecc06b" stroke="#2b2126" stroke-width="1.8"/>`, 92, 60, "0 0 92 60"),
+    bunny: makeSvg(`<ellipse cx="24" cy="17" rx="4.5" ry="12" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6"/><path d="M38 18 Q44 10 49 17 Q45 23 39 23 Z" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6"/><ellipse cx="32" cy="38" rx="18" ry="15" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.6"/><circle cx="25" cy="36" r="2.2" fill="#2b2126"/><circle cx="39" cy="36" r="2.2" fill="#2b2126"/><path d="M31 38 L32 39.5 L33 38" stroke="#c93b59" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+    saturn: makeSvg(`<circle cx="32" cy="32" r="14.5" fill="#9c89b8" stroke="#2b2126" stroke-width="2.6"/><ellipse cx="32" cy="34" rx="24" ry="6.5" fill="none" stroke="#ecc06b" stroke-width="3.5"/><ellipse cx="32" cy="34" rx="24" ry="6.5" fill="none" stroke="#2b2126" stroke-width="1.8"/><circle cx="27" cy="30" r="2" fill="#2b2126"/><circle cx="37" cy="30" r="2" fill="#2b2126"/>`),
+    orb: makeSvg(`<circle cx="32" cy="30" r="17" fill="#b8a1c9" stroke="#2b2126" stroke-width="2.6"/><path d="M20 47 L44 47 L46 53 L18 53 Z" fill="#ecc06b" stroke="#2b2126" stroke-width="2.4"/><path d="M24 29 Q26 27 28 29 M36 29 Q38 27 40 29" stroke="#2b2126" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M30 33 Q32 35 34 33" stroke="#2b2126" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+    pegasus: makeSvg(`<polygon points="32,6 28.5,18 35.5,18" fill="#ecc06b" stroke="#2b2126" stroke-width="2.2"/><path d="M12 34 Q7 24 16 26 M52 34 Q57 24 48 26" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.2"/><ellipse cx="32" cy="36" rx="17.5" ry="16" fill="#f0c9d4" stroke="#2b2126" stroke-width="2.6"/><circle cx="25" cy="35" r="2.2" fill="#2b2126"/><circle cx="39" cy="35" r="2.2" fill="#2b2126"/><path d="M30 38 Q32 40 34 38" stroke="#2b2126" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+
+    raindrop: makeSvg(`<path d="M32 10 Q47 30 47 40 A15 15 0 0 1 17 40 Q17 30 32 10 Z" fill="#a8d5e2" stroke="#2b2126" stroke-width="2.6"/><circle cx="26" cy="38" r="2.1" fill="#2b2126"/><circle cx="38" cy="38" r="2.1" fill="#2b2126"/><ellipse cx="32" cy="42" rx="2" ry="2.5" fill="#2b2126"/>`),
+    pretzel: makeSvg(`<path d="M20 22 C10 22 10 46 24 46 C34 46 38 22 44 22 C54 22 54 46 40 46 C30 46 26 22 20 22 Z" fill="none" stroke="#2b2126" stroke-width="10.5" stroke-linecap="round"/><path d="M20 22 C10 22 10 46 24 46 C34 46 38 22 44 22 C54 22 54 46 40 46 C30 46 26 22 20 22 Z" fill="none" stroke="#cfa278" stroke-width="5.8" stroke-linecap="round"/><circle cx="28" cy="34" r="1.8" fill="#2b2126"/><circle cx="36" cy="34" r="1.8" fill="#2b2126"/>`),
+    coffee: makeSvg(`<path d="M18 22 L46 22 L42 52 L22 52 Z" fill="#5c80bc" stroke="#2b2126" stroke-width="2.6" stroke-linejoin="round"/><rect x="16" y="16" width="32" height="6" rx="2.5" fill="#fcf9f2" stroke="#2b2126" stroke-width="2.2"/><circle cx="26" cy="36" r="2" fill="#2b2126"/><circle cx="38" cy="36" r="2" fill="#2b2126"/><path d="M30 39 L34 39" stroke="#fcf9f2" stroke-width="2" stroke-linecap="round"/>`),
+    sidetable: makeSvg(`<rect x="16" y="30" width="8" height="24" rx="2" fill="#8c5a3c" stroke="#2b2126" stroke-width="2.4"/><rect x="68" y="30" width="8" height="24" rx="2" fill="#8c5a3c" stroke="#2b2126" stroke-width="2.4"/><rect x="6" y="21" width="80" height="10" rx="5" fill="#d6a47c" stroke="#2b2126" stroke-width="2.6"/>`, 92, 60, "0 0 92 60"),
+    umbrella: makeSvg(`<path d="M12 32 A20 20 0 0 1 52 32 Z" fill="#c93b59" stroke="#2b2126" stroke-width="2.6"/><path d="M32 32 L32 48 A4 4 0 0 1 24 48" fill="none" stroke="#2b2126" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="25" r="1.8" fill="#fcf9f2"/><circle cx="37" cy="25" r="1.8" fill="#fcf9f2"/>`),
+    taxi: makeSvg(`<rect x="12" y="28" width="40" height="18" rx="5" fill="#ecc06b" stroke="#2b2126" stroke-width="2.6"/><path d="M18 28 L23 18 L41 18 L46 28 Z" fill="#ecc06b" stroke="#2b2126" stroke-width="2.6"/><circle cx="21" cy="46" r="4.5" fill="#2b2126"/><circle cx="43" cy="46" r="4.5" fill="#2b2126"/><circle cx="25" cy="36" r="2" fill="#2b2126"/><circle cx="39" cy="36" r="2" fill="#2b2126"/><path d="M30 38 Q32 40 34 38" stroke="#2b2126" stroke-width="2" fill="none"/>`),
+    frog: makeSvg(`<circle cx="22" cy="21" r="6.5" fill="#76a665" stroke="#2b2126" stroke-width="2.6"/><circle cx="42" cy="21" r="6.5" fill="#76a665" stroke="#2b2126" stroke-width="2.6"/><ellipse cx="32" cy="37" rx="19" ry="15" fill="#76a665" stroke="#2b2126" stroke-width="2.6"/><circle cx="22" cy="21" r="2.2" fill="#2b2126"/><circle cx="42" cy="21" r="2.2" fill="#2b2126"/><ellipse cx="19" cy="38" rx="3" ry="1.8" fill="#e5989b"/><ellipse cx="45" cy="38" rx="3" ry="1.8" fill="#e5989b"/><path d="M27 38 Q32 42 37 38" stroke="#2b2126" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
+    liberty: makeSvg(`<path d="M16 18 L24 24 L28 12 L32 23 L36 12 L40 24 L48 18 L44 28 L20 28 Z" fill="#84a98c" stroke="#2b2126" stroke-width="2.2"/><ellipse cx="32" cy="39" rx="17.5" ry="14.5" fill="#b8d8d8" stroke="#2b2126" stroke-width="2.6"/><circle cx="25" cy="38" r="2.2" fill="#2b2126"/><circle cx="39" cy="38" r="2.2" fill="#2b2126"/><path d="M29 40 Q30.5 42 32 40.5 Q33.5 42 35 40" stroke="#2b2126" stroke-width="2" fill="none" stroke-linecap="round"/>`)
+  };
+
+  const STORAGE_KEY = 'chibi_drop_modular_v4';
+  const PREV_KEYS = ['chibi_drop_modular_v3', 'chibi_drop_modular_v1'];
+
+  let state = {
+    stars: 200,
+    xp: 20,
+    level: 1,
+    combo: 1,
+    pity: 5,
+    roundCount: 1,
+    questsDone: 0,
+    activeSeries: 'konbini',
+    wall: 'wall-stripes',
+    floor: 'floor-oak',
+    props: { plant: true, poster: true, rug: false, bunting: false },
+    lampOn: true,
+    sfxOn: true,
+    showAllLabels: false,
+    unlockedIds: [],
+    placedToys: [],
+    boxedToys: [],
+    recentPulls: []
+  };
+
+  let selectedToyUid = null;
+  let toyboxFilter = 'all';
+  let bgmInterval = null;
+  let bgmOn = false;
+  let lampTapTimes = [];
+  const tapStoryIndex = {};
+  const FOOD_IDS = new Set(['onigiri', 'soda', 'dango', 'ramen', 'pretzel', 'coffee']);
+
+  const SERIES = {
+    konbini: {
+      label: "Konbini set",
+      previewIds: ['onigiri', 'soda', 'calico', 'crate', 'dango', 'ramen'],
+      items: [
+        { id: "onigiri", name: "Tuna Onigiri", rarity: "R", anim: "breathe", quotes: ["1/3 · Wrapped at 2:15 AM.", "2/3 · Seaweed is still crisp.", "3/3 · Best with hot green tea.", "4/3 · Still holding shape."] },
+        { id: "soda", name: "Melon Soda", rarity: "R", anim: "sway", quotes: ["1/3 · Condensation dripping.", "2/3 · Ice cubes shifting.", "3/3 · Neon green fizz.", "4/3 · Straw untouched."] },
+        { id: "dango", name: "Hanami Dango", rarity: "R", anim: "sway", quotes: ["1/3 · Three rice dumplings.", "2/3 · Mugwort, plain, sakura.", "3/3 · Resting on bamboo.", "4/3 · Skewered neatly."] },
+        { id: "crate", name: "Milk Crate", rarity: "R", type: "furniture", perchOffset: 24, anim: "still", quotes: ["1/3 · Sturdy milk crate seat.", "2/3 · Drop a figure on top to perch.", "3/3 · Alleyway corner staple.", "4/3 · Scuffed from deliveries."] },
+        { id: "lantern", name: "Paper Lantern", rarity: "SR", anim: "float", quotes: ["1/3 · Hung by the doorway.", "2/3 · Warm red glow.", "3/3 · Swaying in the draft.", "4/3 · Ribbed paper frame."] },
+        { id: "ramen", name: "Ramen Bowl", rarity: "SR", anim: "breathe", quotes: ["1/3 · Broth simmering.", "2/3 · Steam fogging the glass.", "3/3 · Midnight counter seat.", "4/3 · Narutomaki swirl."] },
+        { id: "calico", name: "Alley Calico", rarity: "SSR", anim: "hop", quotes: ["1/3 · Curled near the register.", "2/3 · Tail flicking slowly.", "3/3 · Guarding three bottle caps.", "4/3 · Ears perked at footsteps."] },
+        { id: "maneki", name: "Golden Maneki", rarity: "UR", anim: "hop", quotes: ["1/3 · Left paw raised.", "2/3 · Inviting good company.", "3/3 · Bell chimes softly.", "4/3 · Gilded paint intact."] }
+      ]
+    },
+    celestial: {
+      label: "Starlight set",
+      previewIds: ['star', 'bunny', 'saturn', 'cushion', 'orb', 'pegasus'],
+      items: [
+        { id: "star", name: "Pocket Star", rarity: "R", anim: "float", quotes: ["1/3 · Warm to the touch.", "2/3 · Faint amber hum.", "3/3 · Found on the windowsill.", "4/3 · Five even points."] },
+        { id: "cloud", name: "Cumulus Puff", rarity: "R", anim: "float", quotes: ["1/3 · Hovers two inches up.", "2/3 · Smells like rain.", "3/3 · Drifting toward the lamp.", "4/3 · Soft edge trim."] },
+        { id: "comet", name: "Pebble Comet", rarity: "R", anim: "sway", quotes: ["1/3 · Trailing fine dust.", "2/3 · Cool smooth stone.", "3/3 · Orbiting the bookshelf.", "4/3 · Swept tail curve."] },
+        { id: "cushion", name: "Moon Pouf", rarity: "SR", type: "furniture", perchOffset: 16, anim: "still", quotes: ["1/3 · Velvet floor cushion.", "2/3 · Drop a figure here to lounge.", "3/3 · Brass button center.", "4/3 · Plump round seam."] },
+        { id: "bunny", name: "Moon Rabbit", rarity: "SR", anim: "hop", quotes: ["1/3 · One ear folded down.", "2/3 · Listening to the room.", "3/3 · Ready for midnight tea.", "4/3 · Nose twitching."] },
+        { id: "saturn", name: "Ringed Planet", rarity: "SR", anim: "sway", quotes: ["1/3 · Tilted 27 degrees.", "2/3 · Rings made of ice dust.", "3/3 · Steady quiet spin.", "4/3 · Banded dusk tone."] },
+        { id: "orb", name: "Glass Sphere", rarity: "SSR", anim: "breathe", quotes: ["1/3 · Clear skies tomorrow.", "2/3 · Resting on brass.", "3/3 · Catches the lamp light.", "4/3 · Quiet reflection."] },
+        { id: "pegasus", name: "Winged Colt", rarity: "UR", anim: "float", quotes: ["1/3 · Feathers ruffled.", "2/3 · Stardust on hooves.", "3/3 · Visiting from high up.", "4/3 · Tiny gold horn."] }
+      ]
+    },
+    nyc: {
+      label: "NYC Rain set",
+      previewIds: ['frog', 'umbrella', 'pretzel', 'sidetable', 'liberty', 'raindrop'],
+      items: [
+        { id: "raindrop", name: "Subway Drip", rarity: "R", anim: "hop", quotes: ["1/3 · Splashed off a grate.", "2/3 · Overcast afternoon.", "3/3 · Cool window mist.", "4/3 · Clear blue drop."] },
+        { id: "pretzel", name: "Cart Pretzel", rarity: "R", anim: "breathe", quotes: ["1/3 · Coarse salt crystals.", "2/3 · Warm waxed paper.", "3/3 · Corner cart special.", "4/3 · Twisted knot."] },
+        { id: "coffee", name: "Anthora Cup", rarity: "R", anim: "breathe", quotes: ["1/3 · Blue and white motif.", "2/3 · Cardboard sleeve on.", "3/3 · Morning local train.", "4/3 · Hot black coffee."] },
+        { id: "sidetable", name: "Oak Table", rarity: "SR", type: "furniture", perchOffset: 26, anim: "still", quotes: ["1/3 · Low display table.", "2/3 · Fits two figures on top.", "3/3 · Warm wood grain.", "4/3 · Four straight legs."] },
+        { id: "umbrella", name: "Crimson Canopy", rarity: "SR", anim: "sway", quotes: ["1/3 · Shaken dry by the door.", "2/3 · Windproof ribs.", "3/3 · Crosswalk puddle.", "4/3 · Curved handle."] },
+        { id: "taxi", name: "Medallion Cab", rarity: "SR", anim: "breathe", quotes: ["1/3 · Off-duty roof light.", "2/3 · Idling at the red light.", "3/3 · Wipers ticking.", "4/3 · Checker trim."] },
+        { id: "frog", name: "Prince St. Frog", rarity: "SSR", anim: "hop", quotes: ["1/3 · Waiting for the R train.", "2/3 · Raincoat buttoned up.", "3/3 · Sitting on the bench.", "4/3 · Rosy cheeks."] },
+        { id: "liberty", name: "Harbor Cat", rarity: "UR", anim: "sway", quotes: ["1/3 · Weathered copper green.", "2/3 · Harbor ferry breeze.", "3/3 · Seven crown spikes.", "4/3 · Calm harbor watch."] }
+      ]
+    }
+  };
+
+  function getItemMeta(id) {
+    for (const s of Object.values(SERIES)) {
+      const found = s.items.find(i => i.id === id);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function getSeriesKeyForItem(id) {
+    for (const [k, s] of Object.entries(SERIES)) {
+      if (s.items.some(i => i.id === id)) return k;
+    }
+    return null;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of PREV_KEYS) {
+          const found = localStorage.getItem(k);
+          if (found) { raw = found; break; }
+        }
+      }
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = {
+          ...state,
+          ...parsed,
+          props: { ...state.props, ...(parsed.props || {}) }
+        };
+      }
+    } catch (e) {}
+  }
+
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function beep(freq, type = 'sine', len = 0.14, delay = 0, vol = 0.09) {
+    if (!state.sfxOn) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    const jitter = 0.98 + Math.random() * 0.04;
+    osc.frequency.setValueAtTime(freq * jitter, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + len);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + len);
+  }
+
+  function playWinFanfare(rarity) {
+    if (rarity === 'UR') {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, 'triangle', 0.26, i * 0.08, 0.1));
+    } else if (rarity === 'SSR') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, 'triangle', 0.22, i * 0.09, 0.09));
+    } else if (rarity === 'SR') {
+      beep(587.33, 'sine', 0.18, 0, 0.09);
+      beep(880, 'sine', 0.24, 0.1, 0.09);
+    } else {
+      beep(523.25, 'sine', 0.16, 0, 0.08);
+    }
+  }
+
+  function toggleBGM() {
+    bgmOn = !bgmOn;
+    const btn = document.getElementById('bgm-btn');
+    btn.textContent = bgmOn ? 'BGM: On' : 'BGM';
+    btn.classList.toggle('active-state', bgmOn);
+
+    clearInterval(bgmInterval);
+    if (!bgmOn) return;
+
+    const chords = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 349.23]
+    ];
+    let step = 0;
+
+    const playChord = () => {
+      if (!bgmOn) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      const notes = chords[step % chords.length];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.02, ctx.currentTime + 0.4 + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 2.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.08);
+        osc.stop(ctx.currentTime + 2.7);
+      });
+      step++;
+    };
+
+    playChord();
+    bgmInterval = setInterval(playChord, 2800);
+  }
+
+  document.getElementById('bgm-btn').addEventListener('click', toggleBGM);
+
+  function renderAmbientMotes() {
+    const layer = document.getElementById('ambient-layer');
+    layer.innerHTML = '';
+    const palette = state.wall === 'wall-night'
+      ? ['#ecc06b', '#e5989b', '#b8a1c9']
+      : state.wall === 'wall-sky'
+      ? ['#fcf9f2', '#d3e6ed', '#ecc06b']
+      : ['#e5989b', '#f5dce1', '#ecc06b'];
+
+    for (let i = 0; i < 10; i++) {
+      const m = document.createElement('div');
+      m.className = 'mote';
+      const size = 4 + Math.floor(Math.random() * 5);
+      m.style.width = `${size}px`;
+      m.style.height = `${size}px`;
+      m.style.background = palette[i % palette.length];
+      m.style.left = `${6 + Math.random() * 88}%`;
+      m.style.top = `${25 + Math.random() * 65}%`;
+      m.style.animationDuration = `${5 + Math.random() * 4}s`;
+      m.style.animationDelay = `${Math.random() * 3}s`;
+      layer.appendChild(m);
+    }
+  }
+
+  function updateSynergyBadge() {
+    const counts = { konbini: 0, celestial: 0, nyc: 0 };
+    state.placedToys.forEach(t => {
+      const sk = getSeriesKeyForItem(t.id);
+      if (sk) counts[sk]++;
+    });
+    const chip = document.getElementById('synergy-chip');
+    const matchedKey = Object.keys(counts).find(k => counts[k] >= 3);
+    if (matchedKey) {
+      chip.textContent = SERIES[matchedKey].label;
+      chip.classList.add('active');
+    } else {
+      chip.classList.remove('active');
+    }
+  }
+
+  function updateSelectionDock() {
+    const dock = document.getElementById('selection-dock');
+    const rec = state.placedToys.find(t => t.uid === selectedToyUid);
+    if (!rec) {
+      dock.classList.remove('visible');
+      return;
+    }
+    const meta = getItemMeta(rec.id);
+    document.getElementById('selected-toy-name').textContent = meta ? meta.name : 'Item';
+    dock.classList.add('visible');
+  }
+
+  function isBonusRound() {
+    return state.roundCount % 3 === 0;
+  }
+
+  function syncUI() {
+    document.getElementById('token-display').textContent = state.stars;
+    document.getElementById('combo-pill').textContent = `STREAK ×${state.combo}`;
+    document.getElementById('lvl-badge').textContent = `LV.${state.level}`;
+    document.getElementById('xp-fill').style.width = `${state.xp}%`;
+    document.getElementById('pity-badge').textContent = `SR+ guarantee in ${state.pity}`;
+    document.getElementById('round-counter').textContent = `ROUND ${state.roundCount}`;
+
+    const mult = isBonusRound() ? 2 : 1;
+    document.getElementById('bonus-pill').classList.toggle('active', mult === 2);
+    document.getElementById('tag-mochi').textContent = `+${60 * mult}`;
+    document.getElementById('tag-boba').textContent = `+${85 * mult}`;
+    document.getElementById('tag-stars').textContent = `+${75 * mult}`;
+    document.getElementById('tag-match').textContent = `+${90 * mult}`;
+
+    document.getElementById('btn-pull-1').disabled = state.stars < 100;
+    document.getElementById('btn-pull-3').disabled = state.stars < 270;
+    document.getElementById('sfx-btn').textContent = state.sfxOn ? 'SFX: On' : 'SFX: Off';
+    document.getElementById('boxed-count').textContent = state.boxedToys.length;
+    document.getElementById('btn-toggle-labels').textContent = state.showAllLabels ? 'Labels: Pinned' : 'Labels: Hover';
+
+    document.getElementById('recent-pulls-text').textContent =
+      state.recentPulls.length > 0 ? state.recentPulls.join(' · ') : 'None yet';
+
+    const mascotIds = ['bunny', 'calico', 'frog', 'pegasus', 'maneki', 'liberty'];
+    const mId = mascotIds[(state.level - 1) % mascotIds.length];
+    document.getElementById('mascot-face').innerHTML = SPRITES[mId].replace('width="60" height="60"', 'width="30" height="30"');
+
+    const uniqueSet = new Set(state.unlockedIds);
+    document.getElementById('dex-counter').textContent = `${uniqueSet.size}/24`;
+    document.getElementById('modal-dex-count').textContent = `${uniqueSet.size}/24`;
+
+    for (const [key, sData] of Object.entries(SERIES)) {
+      const count = sData.items.filter(i => uniqueSet.has(i.id)).length;
+      const el = document.getElementById(`prog-${key}`);
+      if (el) el.textContent = `${count}/${sData.items.length}`;
+    }
+
+    document.getElementById('empty-guide').style.display = state.placedToys.length === 0 ? 'flex' : 'none';
+    updateSynergyBadge();
+    updateSelectionDock();
+    renderToyBoxGrid();
+    renderMiniDexGrid();
+  }
+
+  function renderMiniDexGrid() {
+    const dexGrid = document.getElementById('mini-dex-grid');
+    if (!dexGrid) return;
+    const uniqueSet = new Set(state.unlockedIds);
+    const allItems = [...SERIES.konbini.items, ...SERIES.celestial.items, ...SERIES.nyc.items];
+    dexGrid.innerHTML = allItems.map(item => {
+      const unlocked = uniqueSet.has(item.id);
+      const isFurn = item.type === 'furniture';
+      return `
+        <div class="dex-slot ${unlocked ? '' : 'locked'}" title="${unlocked ? `${item.name} (${item.rarity}${isFurn ? ' · Furniture' : ''})` : 'Undiscovered'}">
+          ${SPRITES[item.id].replace(/width="\d+" height="\d+"/, isFurn ? 'width="38" height="26"' : 'width="34" height="34"')}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderToyBoxGrid() {
+    const grid = document.getElementById('toybox-grid');
+    const filtered = state.boxedToys.filter(b => {
+      const meta = getItemMeta(b.id);
+      if (toyboxFilter === 'all') return true;
+      if (toyboxFilter === 'furniture') return meta && meta.type === 'furniture';
+      return getSeriesKeyForItem(b.id) === toyboxFilter;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<span style="font-size:0.78rem; color:var(--ink-muted);">Empty. Select any item on the shelf and click Store to tuck it away.</span>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(b => {
+      const meta = getItemMeta(b.id);
+      if (!meta) return '';
+      const isFurn = meta.type === 'furniture';
+      return `
+        <button class="stored-pill" data-uid="${b.uid}">
+          <span class="r-dot ${meta.rarity}"></span>
+          <span style="width:22px; height:20px; display:inline-flex; align-items:center;">${SPRITES[meta.id].replace(/width="\d+" height="\d+"/, isFurn ? 'width="22" height="15"' : 'width="20" height="20"')}</span>
+          <span>${meta.name}</span>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.stored-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const uid = Number(btn.dataset.uid);
+        const idx = state.boxedToys.findIndex(x => x.uid === uid);
+        if (idx === -1) return;
+        const [item] = state.boxedToys.splice(idx, 1);
+        const meta = getItemMeta(item.id);
+        const isFurn = meta && meta.type === 'furniture';
+        const maxX = Math.max(110, (roomViewport.clientWidth || 720) - 120);
+        const newRec = {
+          uid: item.uid,
+          id: item.id,
+          x: 28 + Math.floor(Math.random() * maxX),
+          y: isFurn ? 215 + Math.floor(Math.random() * 25) : 170 + Math.floor(Math.random() * 45),
+          flipped: false
+        };
+        state.placedToys.push(newRec);
+        selectedToyUid = newRec.uid;
+        saveState();
+        rebuildRoom();
+        beep(660, 'triangle', 0.14);
+      });
+    });
+  }
+
+  document.querySelectorAll('#toybox-filters .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#toybox-filters .filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      toyboxFilter = chip.dataset.filter;
+      renderToyBoxGrid();
+    });
+  });
+
+  function renderCapsulePile() {
+    const ids = SERIES[state.activeSeries].previewIds;
+    document.getElementById('capsule-pile').innerHTML = ids
+      .map(id => {
+        const meta = getItemMeta(id);
+        const isFurn = meta && meta.type === 'furniture';
+        return SPRITES[id].replace(/width="\d+" height="\d+"/, isFurn ? 'width="42" height="28"' : 'width="38" height="38"');
+      })
+      .join('');
+  }
+
+  function popVisual(x, y, label) {
+    const p = document.createElement('div');
+    p.className = 'pop-particle';
+    p.textContent = label;
+    p.style.left = `${x}px`;
+    p.style.top = `${y}px`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+
+  const roomViewport = document.getElementById('room-viewport');
+  const shelfLeft = document.getElementById('shelf-left');
+  const shelfRight = document.getElementById('shelf-right');
+
+  function spawnShelfGiftStar() {
+    if (roomViewport.querySelectorAll('.shelf-gift-star').length >= 2) return;
+    const gift = document.createElement('button');
+    gift.className = 'shelf-gift-star';
+    gift.title = 'Collect shelf star (+25)';
+    gift.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16"><polygon points="8,1 10,6 15,6 11,9 12.5,14 8,11 3.5,14 5,9 1,6 6,6" fill="#d49a35" stroke="#2b2126" stroke-width="1.3"/></svg>`;
+    const maxX = Math.max(80, (roomViewport.clientWidth || 720) - 70);
+    gift.style.left = `${28 + Math.floor(Math.random() * maxX)}px`;
+    gift.style.top = `${156 + Math.floor(Math.random() * 88)}px`;
+
+    gift.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      state.stars += 25;
+      saveState();
+      syncUI();
+      beep(880, 'triangle', 0.16, 0, 0.09);
+      popVisual(e.clientX - 16, e.clientY - 22, '+25');
+      gift.remove();
+    });
+
+    roomViewport.appendChild(gift);
+  }
+
+  function awardQuest(baseStars, e) {
+    const roundMult = isBonusRound() ? 2 : 1;
+    const bonus = Math.round(baseStars * roundMult * (1 + (state.combo - 1) * 0.15));
+    state.stars += bonus;
+    state.combo = Math.min(5, state.combo + 1);
+    state.roundCount++;
+    state.questsDone++;
+    state.xp += 35;
+    if (state.xp >= 100) {
+      state.xp -= 100;
+      state.level++;
+      beep(784, 'triangle', 0.18, 0, 0.1);
+      beep(1046, 'triangle', 0.28, 0.1, 0.1);
+    } else {
+      beep(659.25, 'triangle', 0.14, 0, 0.09);
+      beep(987.77, 'triangle', 0.2, 0.09, 0.09);
+    }
+    if (state.questsDone % 5 === 0) {
+      spawnShelfGiftStar();
+    }
+    saveState();
+    syncUI();
+    const cx = e?.clientX || window.innerWidth / 2;
+    const cy = e?.clientY || window.innerHeight / 2;
+    popVisual(cx - 20, cy - 20, `+${bonus}`);
+  }
+
+  roomViewport.addEventListener('pointerdown', (e) => {
+    if (
+      e.target === roomViewport ||
+      e.target.classList.contains('wall-surface') ||
+      e.target.classList.contains('floor-surface') ||
+      e.target.classList.contains('ambient-light')
+    ) {
+      selectedToyUid = null;
+      document.querySelectorAll('.chibi-toy').forEach(el => el.classList.remove('selected'));
+      updateSelectionDock();
+    }
+  });
+
+  function computeZIndex(record, meta) {
+    if (meta && meta.type === 'furniture') {
+      return Math.max(4, Math.round(record.y) - 18);
+    }
+    return Math.max(10, Math.round(record.y) + 12);
+  }
+
+  function applySnapAndDepth(toyEl, record, flickVx = 0, flickVy = 0) {
+    const meta = getItemMeta(record.id);
+    const isFurn = meta && meta.type === 'furniture';
+    const stageW = roomViewport.clientWidth;
+    const stageH = roomViewport.clientHeight;
+    const toyW = isFurn ? 112 : 86;
+    const toyH = isFurn ? 84 : 98;
+
+    record.x = Math.max(0, Math.min(stageW - toyW, record.x + flickVx * 36));
+    record.y = Math.max(0, Math.min(stageH - toyH, record.y + flickVy * 36));
+
+    const footY = record.y + toyH - 18;
+    const centerX = record.x + toyW / 2;
+
+    shelfLeft.classList.remove('snap-highlight');
+    shelfRight.classList.remove('snap-highlight');
+
+    let snappedToFurniture = false;
+
+    if (!isFurn) {
+      for (const other of state.placedToys) {
+        if (other.uid === record.uid) continue;
+        const otherMeta = getItemMeta(other.id);
+        if (!otherMeta || otherMeta.type !== 'furniture') continue;
+
+        const furnCenterX = other.x + 56;
+        const perchY = other.y + (otherMeta.perchOffset || 22);
+        if (Math.abs(centerX - furnCenterX) < 42 && Math.abs(footY - perchY) < 28) {
+          record.y = perchY - (toyH - 18);
+          snappedToFurniture = true;
+          const furnEl = roomViewport.querySelector(`.chibi-toy[data-uid="${other.uid}"]`);
+          if (furnEl) {
+            furnEl.classList.add('perch-flash');
+            setTimeout(() => furnEl.classList.remove('perch-flash'), 340);
+          }
+          beep(760, 'triangle', 0.1, 0, 0.07);
+          break;
+        }
+      }
+    }
+
+    if (!snappedToFurniture) {
+      if (!isFurn && centerX >= stageW * 0.04 && centerX <= stageW * 0.39 && Math.abs(footY - 122) < 22) {
+        record.y = 122 - (toyH - 18);
+        shelfLeft.classList.add('snap-highlight');
+        beep(720, 'sine', 0.1, 0, 0.07);
+        setTimeout(() => shelfLeft.classList.remove('snap-highlight'), 260);
+      } else if (!isFurn && centerX >= stageW * 0.65 && centerX <= stageW * 0.95 && Math.abs(footY - 142) < 22) {
+        record.y = 142 - (toyH - 18);
+        shelfRight.classList.add('snap-highlight');
+        beep(720, 'sine', 0.1, 0, 0.07);
+        setTimeout(() => shelfRight.classList.remove('snap-highlight'), 260);
+      } else if (Math.abs(footY - stageH * 0.78) < 22) {
+        record.y = Math.round(stageH * 0.78 - (toyH - 18));
+        beep(620, 'sine', 0.09, 0, 0.06);
+      }
+    }
+
+    toyEl.style.left = `${record.x}px`;
+    toyEl.style.top = `${record.y}px`;
+    toyEl.style.zIndex = computeZIndex(record, meta);
+  }
+
+  function findNearbyCompanionNote(record, meta) {
+    if (meta.type === 'furniture') return null;
+    for (const other of state.placedToys) {
+      if (other.uid === record.uid) continue;
+      const otherMeta = getItemMeta(other.id);
+      if (!otherMeta || otherMeta.type === 'furniture') continue;
+      const dist = Math.hypot(record.x - other.x, record.y - other.y);
+      if (dist < 105) {
+        if (FOOD_IDS.has(other.id) && !FOOD_IDS.has(record.id)) {
+          return `Spot ${otherMeta.name} nearby.`;
+        }
+        if (getSeriesKeyForItem(other.id) === getSeriesKeyForItem(record.id)) {
+          return `Paired with ${otherMeta.name}.`;
+        }
+      }
+    }
+    return null;
+  }
+
+  function triggerToyReaction(toyEl, record, meta) {
+    toyEl.classList.remove('squish');
+    void toyEl.offsetWidth;
+    toyEl.classList.add('squish');
+    beep(580 + Math.random() * 200, 'sine', 0.14, 0, 0.08);
+
+    const currentIdx = tapStoryIndex[record.uid] || 0;
+    let line;
+    if (currentIdx === 3) {
+      record.flipped = !record.flipped;
+      toyEl.classList.toggle('flipped', record.flipped);
+      line = findNearbyCompanionNote(record, meta) || "Turned around for a look.";
+      saveState();
+    } else {
+      line = meta.quotes[currentIdx % meta.quotes.length];
+    }
+    tapStoryIndex[record.uid] = currentIdx + 1;
+
+    const oldBubble = toyEl.querySelector('.speech-bubble');
+    if (oldBubble) oldBubble.remove();
+    const bubble = document.createElement('div');
+    bubble.className = 'speech-bubble';
+    bubble.textContent = line;
+    toyEl.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 1650);
+  }
+
+  function renderToyElement(record, index = 0) {
+    const meta = getItemMeta(record.id);
+    if (!meta) return;
+
+    const isFurn = meta.type === 'furniture';
+    const toy = document.createElement('div');
+    const isSelected = record.uid === selectedToyUid;
+    const animClass = `anim-${meta.anim || (isFurn ? 'still' : 'breathe')}`;
+    toy.className = `chibi-toy ${isFurn ? 'is-furniture' : ''} ${animClass} rarity-${meta.rarity} ${record.flipped ? 'flipped' : ''} ${isSelected ? 'selected' : ''}`;
+    toy.dataset.uid = record.uid;
+    toy.innerHTML = `
+      <div class="toy-pedestal">
+        ${meta.rarity === 'UR' ? UR_CROWN_SVG : ''}
+        <div class="toy-svg-wrap" style="animation-delay: ${(index % 7) * 0.42}s;">
+          <div class="toy-svg-inner">${SPRITES[meta.id]}</div>
+        </div>
+        <div class="toy-shadow"></div>
+      </div>
+      <div class="toy-nameplate">${meta.name}</div>
+    `;
+
+    toy.style.left = `${record.x}px`;
+    toy.style.top = `${record.y}px`;
+    toy.style.zIndex = computeZIndex(record, meta);
+
+    let dragging = false;
+    let dragged = false;
+    let dx = 0, dy = 0;
+    let lastClientX = 0, lastClientY = 0, lastTime = 0, vx = 0, vy = 0;
+
+    toy.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      dragging = true;
+      dragged = false;
+      toy.classList.add('dragging-now');
+      dx = e.clientX - toy.offsetLeft;
+      dy = e.clientY - toy.offsetTop;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      lastTime = performance.now();
+      vx = 0;
+      vy = 0;
+      toy.setPointerCapture(e.pointerId);
+
+      document.querySelectorAll('.chibi-toy').forEach(el => el.classList.remove('selected'));
+      toy.classList.add('selected');
+      selectedToyUid = record.uid;
+      updateSelectionDock();
+    });
+
+    toy.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dragged = true;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastTime);
+      vx = (e.clientX - lastClientX) / dt;
+      vy = (e.clientY - lastClientY) / dt;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      lastTime = now;
+
+      record.x = Math.max(0, Math.min(roomViewport.clientWidth - toy.offsetWidth, e.clientX - dx));
+      record.y = Math.max(0, Math.min(roomViewport.clientHeight - toy.offsetHeight, e.clientY - dy));
+      toy.style.left = `${record.x}px`;
+      toy.style.top = `${record.y}px`;
+    });
+
+    toy.addEventListener('pointerup', () => {
+      dragging = false;
+      toy.classList.remove('dragging-now');
+      if (dragged) {
+        const clampedVx = Math.max(-1.6, Math.min(1.6, vx));
+        const clampedVy = Math.max(-1.6, Math.min(1.6, vy));
+        applySnapAndDepth(toy, record, clampedVx, clampedVy);
+        saveState();
+      } else {
+        triggerToyReaction(toy, record, meta);
+      }
+    });
+
+    toy.addEventListener('dblclick', () => {
+      record.flipped = !record.flipped;
+      toy.classList.toggle('flipped', record.flipped);
+      saveState();
+      beep(680, 'sine', 0.1, 0, 0.07);
+    });
+
+    roomViewport.appendChild(toy);
+  }
+
+  setInterval(() => {
+    const toys = Array.from(roomViewport.querySelectorAll('.chibi-toy:not(.is-furniture)'));
+    if (toys.length === 0) return;
+    const pick = toys[Math.floor(Math.random() * toys.length)];
+    pick.classList.remove('squish');
+    void pick.offsetWidth;
+    pick.classList.add('squish');
+  }, 5500);
+
+  const POSTER_ICONS = ['bunny', 'onigiri', 'star', 'frog', 'calico'];
+  let posterIdx = 0;
+
+  function renderPosterIcon() {
+    const slot = document.getElementById('poster-art-slot');
+    if (slot) {
+      slot.innerHTML = SPRITES[POSTER_ICONS[posterIdx]].replace('width="60" height="60"', 'width="26" height="26"');
+    }
+  }
+
+  function applyRoomStyling() {
+    document.getElementById('wall-surface').className = `wall-surface ${state.wall}`;
+    document.getElementById('floor-surface').className = `floor-surface ${state.floor}`;
+    document.getElementById('desk-plant').classList.toggle('visible', !!state.props.plant);
+    document.getElementById('wall-poster').classList.toggle('visible', !!state.props.poster);
+    document.getElementById('floor-rug').classList.toggle('visible', !!state.props.rug);
+    document.getElementById('bunting-garland').classList.toggle('visible', !!state.props.bunting);
+
+    document.querySelectorAll('#wall-swatches .swatch-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.wall === state.wall);
+    });
+    document.querySelectorAll('#floor-swatches .swatch-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.floor === state.floor);
+    });
+    document.querySelectorAll('#prop-toggles .swatch-btn[data-prop]').forEach(b => {
+      b.classList.toggle('active', !!state.props[b.dataset.prop]);
+    });
+  }
+
+  function rebuildRoom() {
+    roomViewport.querySelectorAll('.chibi-toy').forEach(el => el.remove());
+    roomViewport.className = `room-viewport ${state.lampOn ? '' : 'lamp-off'} ${state.showAllLabels ? 'show-all-labels' : ''}`;
+    applyRoomStyling();
+    renderAmbientMotes();
+    state.placedToys.forEach((rec, idx) => renderToyElement(rec, idx));
+    syncUI();
+  }
+
+  function addToyToRoom(item) {
+    const isFurn = item.type === 'furniture';
+    const maxX = Math.max(110, (roomViewport.clientWidth || 720) - 120);
+    const record = {
+      uid: Date.now() + Math.random(),
+      id: item.id,
+      x: 24 + Math.floor(Math.random() * maxX),
+      y: isFurn ? 215 + Math.floor(Math.random() * 25) : 168 + Math.floor(Math.random() * 52),
+      flipped: false
+    };
+    state.placedToys.push(record);
+    renderToyElement(record, state.placedToys.length);
+    saveState();
+    syncUI();
+  }
+
+  document.getElementById('btn-spawn-stool').addEventListener('click', () => {
+    const crateMeta = getItemMeta('crate');
+    if (!crateMeta) return;
+    if (!state.unlockedIds.includes('crate')) state.unlockedIds.push('crate');
+    addToyToRoom(crateMeta);
+    beep(640, 'triangle', 0.12, 0, 0.08);
+  });
+
+  document.querySelectorAll('#wall-swatches .swatch-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.wall = btn.dataset.wall;
+      saveState();
+      rebuildRoom();
+      beep(560, 'sine', 0.1, 0, 0.07);
+    });
+  });
+
+  document.querySelectorAll('#floor-swatches .swatch-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.floor = btn.dataset.floor;
+      saveState();
+      rebuildRoom();
+      beep(500, 'sine', 0.1, 0, 0.07);
+    });
+  });
+
+  document.querySelectorAll('#prop-toggles .swatch-btn[data-prop]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.prop;
+      state.props[key] = !state.props[key];
+      saveState();
+      rebuildRoom();
+      beep(620, 'triangle', 0.1, 0, 0.07);
+    });
+  });
+
+  function toggleShadowboxDrawer(drawerId, btnId) {
+    const targetDrawer = document.getElementById(drawerId);
+    const targetBtn = document.getElementById(btnId);
+    const willOpen = !targetDrawer.classList.contains('open');
+
+    document.querySelectorAll('.shadowbox-drawer').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('#btn-customize, #btn-toybox').forEach(b => b.classList.remove('active-drawer'));
+
+    if (willOpen) {
+      targetDrawer.classList.add('open');
+      targetBtn.classList.add('active-drawer');
+    }
+    beep(580, 'sine', 0.1, 0, 0.07);
+  }
+
+  document.getElementById('btn-customize').addEventListener('click', () => {
+    toggleShadowboxDrawer('customizer-drawer', 'btn-customize');
+  });
+
+  document.getElementById('btn-toybox').addEventListener('click', () => {
+    toggleShadowboxDrawer('toybox-drawer', 'btn-toybox');
+  });
+
+  const lampEl = document.getElementById('cozy-lamp');
+  lampEl.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    const now = performance.now();
+    lampTapTimes = lampTapTimes.filter(t => now - t < 1600);
+    lampTapTimes.push(now);
+
+    if (lampTapTimes.length >= 5) {
+      lampTapTimes = [];
+      lampEl.classList.remove('flickering');
+      void lampEl.offsetWidth;
+      lampEl.classList.add('flickering');
+      beep(520, 'triangle', 0.08, 0, 0.08);
+      beep(660, 'triangle', 0.08, 0.12, 0.08);
+      setTimeout(() => lampEl.classList.remove('flickering'), 920);
+      return;
+    }
+
+    state.lampOn = !state.lampOn;
+    saveState();
+    rebuildRoom();
+    beep(state.lampOn ? 660 : 440, 'sine', 0.14, 0, 0.08);
+  });
+
+  document.getElementById('desk-plant').addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    beep(784, 'sine', 0.12, 0, 0.07);
+    popVisual(e.clientX - 10, e.clientY - 22, '+');
+  });
+
+  document.getElementById('wall-poster').addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    posterIdx = (posterIdx + 1) % POSTER_ICONS.length;
+    renderPosterIcon();
+    beep(620, 'triangle', 0.1, 0, 0.07);
+  });
+
+  document.getElementById('btn-toggle-labels').addEventListener('click', () => {
+    state.showAllLabels = !state.showAllLabels;
+    saveState();
+    rebuildRoom();
+    beep(600, 'sine', 0.09, 0, 0.07);
+  });
+
+  document.getElementById('btn-room-help').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('help-popover').classList.toggle('open');
+  });
+
+  document.getElementById('btn-rates-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('rates-popover').classList.toggle('open');
+  });
+
+  document.addEventListener('click', () => {
+    document.getElementById('help-popover').classList.remove('open');
+    document.getElementById('rates-popover').classList.remove('open');
+  });
+
+  function flipSelectedToy() {
+    const rec = state.placedToys.find(t => t.uid === selectedToyUid);
+    if (!rec) return;
+    rec.flipped = !rec.flipped;
+    saveState();
+    rebuildRoom();
+    beep(680, 'sine', 0.1, 0, 0.07);
+  }
+
+  document.getElementById('dock-flip-btn').addEventListener('click', flipSelectedToy);
+
+  function storeSelectedToy() {
+    if (!selectedToyUid) return;
+    const idx = state.placedToys.findIndex(t => t.uid === selectedToyUid);
+    if (idx === -1) return;
+    const [removed] = state.placedToys.splice(idx, 1);
+    state.boxedToys.push({ uid: removed.uid, id: removed.id });
+    selectedToyUid = null;
+    saveState();
+    rebuildRoom();
+    beep(480, 'sine', 0.12, 0, 0.08);
+  }
+
+  document.getElementById('dock-store-btn').addEventListener('click', storeSelectedToy);
+
+  document.getElementById('btn-pack-all').addEventListener('click', () => {
+    if (state.placedToys.length === 0) return;
+    state.placedToys.forEach(t => state.boxedToys.push({ uid: t.uid, id: t.id }));
+    state.placedToys = [];
+    selectedToyUid = null;
+    saveState();
+    rebuildRoom();
+    beep(420, 'sine', 0.14, 0, 0.08);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (document.querySelector('.overlay.show') || document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'Delete' || e.key === 'Backspace') storeSelectedToy();
+    if (e.key.toLowerCase() === 'f') flipSelectedToy();
+  });
+
+  document.getElementById('btn-tidy-shelf').addEventListener('click', () => {
+    if (state.placedToys.length === 0) return;
+    const w = roomViewport.clientWidth || 720;
+    const furns = state.placedToys.filter(r => getItemMeta(r.id)?.type === 'furniture');
+    const figs = state.placedToys.filter(r => getItemMeta(r.id)?.type !== 'furniture');
+
+    furns.forEach((rec, idx) => {
+      rec.x = Math.min(w - 130, 80 + idx * 165);
+      rec.y = 224;
+    });
+
+    figs.forEach((rec, idx) => {
+      if (idx < 3) {
+        rec.x = Math.round(w * 0.06 + idx * 78);
+        rec.y = 42;
+      } else if (idx < 5) {
+        rec.x = Math.round(w * 0.67 + (idx - 3) * 78);
+        rec.y = 62;
+      } else {
+        const floorIdx = idx - 5;
+        rec.x = Math.min(w - 90, 30 + (floorIdx % 8) * 86);
+        rec.y = 188 + Math.floor(floorIdx / 8) * 32;
+      }
+    });
+    saveState();
+    rebuildRoom();
+    beep(740, 'triangle', 0.14, 0, 0.09);
+  });
+
+  document.getElementById('btn-snapshot').addEventListener('click', () => {
+    document.getElementById('snapshot-overlay').classList.add('show');
+    document.getElementById('snapshot-caption-input').focus();
+  });
+
+  document.getElementById('btn-cancel-snapshot').addEventListener('click', () => {
+    document.getElementById('snapshot-overlay').classList.remove('show');
+  });
+
+  document.getElementById('btn-confirm-snapshot').addEventListener('click', async () => {
+    const caption = document.getElementById('snapshot-caption-input').value.trim() || 'chibi-drop shelf';
+    document.getElementById('snapshot-overlay').classList.remove('show');
+
+    const canvas = document.createElement('canvas');
+    const w = roomViewport.clientWidth || 800;
+    const h = roomViewport.clientHeight || 355;
+    canvas.width = w * 2;
+    canvas.height = h * 2;
+    const c = canvas.getContext('2d');
+    c.scale(2, 2);
+
+    const wallColors = {
+      'wall-stripes': ['#f3dfd8', '#f9f1e6'],
+      'wall-night': ['#211b2e', '#332945'],
+      'wall-sky': ['#cce3ea', '#ebf4f5'],
+      'wall-grid': ['#f6f1e7', '#efe9dc']
+    };
+    const floorColors = {
+      'floor-oak': ['#cfa278', '#b8875c'],
+      'floor-slate': ['#4c4657', '#363140'],
+      'floor-tatami': ['#cde0cf', '#b3ccb6'],
+      'floor-terracotta': ['#d18266', '#b5654a']
+    };
+
+    const wc = wallColors[state.wall] || wallColors['wall-stripes'];
+    const fc = floorColors[state.floor] || floorColors['floor-oak'];
+
+    const wGrad = c.createLinearGradient(0, 0, 0, h * 0.74);
+    wGrad.addColorStop(0, wc[0]);
+    wGrad.addColorStop(1, wc[1]);
+    c.fillStyle = wGrad;
+    c.fillRect(0, 0, w, h * 0.74);
+
+    const fGrad = c.createLinearGradient(0, h * 0.74, 0, h);
+    fGrad.addColorStop(0, fc[0]);
+    fGrad.addColorStop(1, fc[1]);
+    c.fillStyle = fGrad;
+    c.fillRect(0, h * 0.74, w, h * 0.26);
+
+    if (state.props.rug) {
+      c.fillStyle = '#f5dce1';
+      c.strokeStyle = '#2b2126';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.roundRect(w / 2 - 155, h - 56, 310, 44, 22);
+      c.fill(); c.stroke();
+    }
+
+    c.fillStyle = state.wall === 'wall-night' ? '#b85d75' : state.wall === 'wall-sky' ? '#fcf9f2' : '#d6a47c';
+    c.strokeStyle = '#2b2126';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.roundRect(w * 0.05, 122, w * 0.33, 15, 7);
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.roundRect(w * 0.66, 142, w * 0.28, 15, 7);
+    c.fill(); c.stroke();
+
+    const sorted = [...state.placedToys].sort((a, b) => {
+      const fa = getItemMeta(a.id)?.type === 'furniture' ? 0 : 1;
+      const fb = getItemMeta(b.id)?.type === 'furniture' ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return a.y - b.y;
+    });
+
+    for (const rec of sorted) {
+      const meta = getItemMeta(rec.id);
+      if (!meta) continue;
+      const isFurn = meta.type === 'furniture';
+      const drawW = isFurn ? 92 : 60;
+      const drawH = 60;
+      const svgBlob = new Blob([SPRITES[meta.id]], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          c.save();
+          if (rec.flipped) {
+            c.translate(rec.x + drawW / 2 + 10, rec.y + 38);
+            c.scale(-1, 1);
+            c.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+          } else {
+            c.drawImage(img, rec.x + 10, rec.y + 8, drawW, drawH);
+          }
+          c.restore();
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = url;
+      });
+    }
+
+    c.font = 'bold 11px sans-serif';
+    const textW = Math.max(130, c.measureText(caption).width + 22);
+    c.fillStyle = '#fcf9f2';
+    c.beginPath();
+    c.roundRect(12, h - 32, textW, 22, 8);
+    c.fill(); c.stroke();
+    c.fillStyle = '#2b2126';
+    c.textAlign = 'left';
+    c.fillText(caption, 22, h - 17);
+
+    const link = document.createElement('a');
+    link.download = 'chibi-drop-postcard.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    beep(880, 'triangle', 0.18, 0, 0.09);
+  });
+
+  const stage = document.getElementById('minigame-stage');
+  let activeTimer = null;
+
+  function spawnFlourPuffs(container, cx, cy) {
+    for (let i = 0; i < 4; i++) {
+      const puff = document.createElement('div');
+      puff.className = 'flour-puff';
+      puff.style.left = `${cx}px`;
+      puff.style.top = `${cy}px`;
+      const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.5;
+      puff.style.setProperty('--dx', `${Math.round(Math.cos(angle) * 24)}px`);
+      puff.style.setProperty('--dy', `${Math.round(Math.sin(angle) * 20 - 8)}px`);
+      container.appendChild(puff);
+      setTimeout(() => puff.remove(), 550);
+    }
+  }
+
+  function loadMiniGame(type) {
+    clearInterval(activeTimer);
+
+    if (type === 'mochi') {
+      const kneadTargets = [
+        { id: 'bunny', label: 'mochi rabbit', goal: 7 },
+        { id: 'dango', label: 'hanami dango', goal: 9 },
+        { id: 'cloud', label: 'cumulus puff', goal: 8 },
+        { id: 'onigiri', label: 'warm onigiri', goal: 10 }
+      ];
+      const pick = kneadTargets[(state.roundCount - 1) % kneadTargets.length];
+      let squishes = 0;
+      let taps = 0;
+      let goldenActive = false;
+
+      stage.innerHTML = `
+        <div class="game-prompt">Tap the ${pick.label} to knead</div>
+        <div class="twist-badge">TWIST: Gold ring = +2 double knead</div>
+        <div class="mochi-creature" id="mochi-btn">${SPRITES[pick.id].replace('width="60" height="60"', 'width="86" height="86"')}</div>
+        <div class="heart-meter"><div class="heart-meter-fill" id="heart-fill"></div></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:var(--ink-muted); margin-top:8px;" id="mochi-label">0 / ${pick.goal}</div>
+      `;
+
+      const btn = document.getElementById('mochi-btn');
+      btn.addEventListener('click', (e) => {
+        taps++;
+        const gain = goldenActive ? 2 : 1;
+        squishes += gain;
+
+        const rect = btn.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        const tilt = ((e.clientX - (rect.left + rect.width / 2)) / 28) * 10;
+        const hopX = isBonusRound() ? Math.round((Math.random() - 0.5) * 34) : 0;
+        btn.style.transform = `translateX(${hopX}px) rotate(${Math.max(-14, Math.min(14, tilt))}deg)`;
+        setTimeout(() => { btn.style.transform = `translateX(${hopX}px)`; }, 150);
+
+        spawnFlourPuffs(stage, rect.left - stageRect.left + rect.width / 2, rect.top - stageRect.top + rect.height / 2);
+
+        if (goldenActive) {
+          beep(784, 'triangle', 0.14, 0, 0.09);
+          popVisual(e.clientX - 10, e.clientY - 24, '+2');
+          goldenActive = false;
+          btn.classList.remove('golden-beat');
+        } else {
+          beep(380 + squishes * 40, 'sine', 0.12, 0, 0.08);
+        }
+
+        if (taps % 3 === 0 && squishes < pick.goal) {
+          goldenActive = true;
+          btn.classList.add('golden-beat');
+          setTimeout(() => {
+            goldenActive = false;
+            btn.classList.remove('golden-beat');
+          }, 680);
+        }
+
+        document.getElementById('heart-fill').style.width = `${Math.min(100, (squishes / pick.goal) * 100)}%`;
+        document.getElementById('mochi-label').textContent = `${Math.min(pick.goal, squishes)} / ${pick.goal}`;
+
+        if (squishes >= pick.goal) {
+          awardQuest(60, e);
+          setTimeout(() => loadMiniGame('mochi'), 480);
+        }
+      });
+    }
+
+    if (type === 'boba') {
+      const teas = [
+        { name: 'Uji Matcha', color: '#76a665', speed: 2.0 },
+        { name: 'Roasted Hojicha', color: '#b87e56', speed: 2.35 },
+        { name: 'Sakura Milk', color: '#e5989b', speed: 1.85 }
+      ];
+      const teaPick = teas[(state.roundCount - 1) % teas.length];
+      const bandBottom = 42 + ((state.roundCount * 13) % 30);
+      const bandTop = bandBottom + 22;
+      const bullseye = bandBottom + 11;
+      let fill = 0;
+      let holding = false;
+      let bubbleTick = 0;
+
+      stage.innerHTML = `
+        <div class="game-prompt">Pour ${teaPick.name} — stop between ${bandBottom}% and ${bandTop}%</div>
+        <div class="twist-badge">TWIST: Center line (${bullseye}%) = +15 star tip</div>
+        <div class="cup-frame" id="cup-frame">
+          <div class="pour-pct-readout" id="pour-pct">0%</div>
+          <div class="tea-fill" id="tea-fill" style="background:${teaPick.color};"></div>
+          <div class="boba-pearls">
+            <span class="boba-pearl-dot"></span>
+            <span class="boba-pearl-dot"></span>
+            <span class="boba-pearl-dot"></span>
+            <span class="boba-pearl-dot"></span>
+          </div>
+          <div class="sweet-spot" id="sweet-spot" style="bottom:${bandBottom}%; height:22%;">FILL LINE</div>
+        </div>
+        <button class="tactile-btn" id="pour-hold-btn">Hold to pour</button>
+        <div id="pour-feedback" style="font-size:0.82rem; font-weight:600; margin-top:6px; height:18px;"></div>
+      `;
+
+      const holdBtn = document.getElementById('pour-hold-btn');
+      const cupFrame = document.getElementById('cup-frame');
+      const tea = document.getElementById('tea-fill');
+      const pct = document.getElementById('pour-pct');
+      const zone = document.getElementById('sweet-spot');
+      const fb = document.getElementById('pour-feedback');
+
+      const begin = () => {
+        if (holding) return;
+        holding = true;
+        activeTimer = setInterval(() => {
+          fill += teaPick.speed;
+          bubbleTick++;
+          const clamped = Math.min(100, Math.round(fill));
+          tea.style.height = `${clamped}%`;
+          pct.textContent = `${clamped}%`;
+          zone.classList.toggle('in-zone', clamped >= bandBottom && clamped <= bandTop);
+          cupFrame.classList.toggle('shiver', clamped >= 88);
+
+          if (clamped > 10 && bubbleTick % 6 === 0) {
+            const b = document.createElement('div');
+            b.className = 'tea-bubble';
+            b.style.left = `${14 + Math.random() * 68}%`;
+            tea.appendChild(b);
+            setTimeout(() => b.remove(), 900);
+          }
+
+          if (fill >= 100) release();
+        }, 30);
+      };
+
+      const release = (e) => {
+        if (!holding) return;
+        holding = false;
+        cupFrame.classList.remove('shiver');
+        clearInterval(activeTimer);
+        const rounded = Math.round(fill);
+        if (rounded >= bandBottom && rounded <= bandTop) {
+          const isBullseye = Math.abs(rounded - bullseye) <= 3;
+          if (isBullseye) {
+            state.stars += 15;
+            fb.textContent = `Center line (${rounded}%) · +15 tip`;
+          } else {
+            fb.textContent = `Clean pour (${rounded}%)`;
+          }
+          fb.style.color = "var(--sage)";
+          awardQuest(85, e);
+        } else {
+          fb.textContent = rounded < bandBottom ? `Short pour (${rounded}%)` : `Overfilled (${rounded}%)`;
+          fb.style.color = "var(--accent)";
+          beep(330, 'sine', 0.16, 0, 0.08);
+        }
+        setTimeout(() => loadMiniGame('boba'), 780);
+      };
+
+      holdBtn.addEventListener('pointerdown', begin);
+      holdBtn.addEventListener('pointerup', release);
+      holdBtn.addEventListener('pointerleave', () => { if (holding) release(); });
+    }
+
+    if (type === 'stars') {
+      const goal = 6 + (state.roundCount % 3);
+      let caught = 0;
+      let spawnCount = 0;
+
+      stage.innerHTML = `
+        <div class="game-prompt">Gather ${goal} drifting stars (<span id="star-prog">0/${goal}</span>)</div>
+        <div class="twist-badge">TWIST: Pink comets = +2 · Avoid grey clouds</div>
+        <div class="star-box" id="star-box"></div>
+      `;
+
+      const box = document.getElementById('star-box');
+      const spawnStar = () => {
+        if (caught >= goal) return;
+        spawnCount++;
+        const kind = spawnCount % 5 === 0 ? 'decoy' : spawnCount % 3 === 0 ? 'comet' : 'gold';
+        const s = document.createElement('div');
+        s.className = `falling-star ${kind}`;
+
+        if (kind === 'comet') {
+          s.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9" fill="#e5989b" stroke="#2b2126" stroke-width="1.5"/></svg>`;
+        } else if (kind === 'decoy') {
+          s.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="13" r="6" fill="#9c8f96" stroke="#2b2126" stroke-width="1.5"/><circle cx="8" cy="14" r="4.5" fill="#9c8f96"/><circle cx="16" cy="14" r="4.5" fill="#9c8f96"/></svg>`;
+        } else {
+          s.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9" fill="#ecc06b" stroke="#2b2126" stroke-width="1.5"/></svg>`;
+        }
+
+        const startX = 8 + Math.random() * 76;
+        const startY = 10 + Math.random() * 62;
+        s.style.left = `${startX}%`;
+        s.style.top = `${startY}%`;
+
+        s.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (kind === 'decoy') {
+            beep(260, 'sine', 0.16, 0, 0.08);
+            s.remove();
+            box.classList.add('mist-stun');
+            setTimeout(() => box.classList.remove('mist-stun'), 450);
+            return;
+          }
+          const add = kind === 'comet' ? 2 : 1;
+          caught = Math.min(goal, caught + add);
+          beep(kind === 'comet' ? 880 : 660 + caught * 50, 'triangle', 0.12, 0, 0.08);
+          popVisual(e.clientX - 10, e.clientY - 22, kind === 'comet' ? '+2' : '✦');
+          s.remove();
+          const prog = document.getElementById('star-prog');
+          if (prog) prog.textContent = `${caught}/${goal}`;
+          if (caught >= goal) {
+            clearInterval(activeTimer);
+            awardQuest(75, e);
+            setTimeout(() => loadMiniGame('stars'), 480);
+          }
+        });
+
+        box.appendChild(s);
+        let swayDir = Math.random() > 0.5 ? 1 : -1;
+        const driftTimer = setInterval(() => {
+          if (!s.parentNode) { clearInterval(driftTimer); return; }
+          swayDir *= -1;
+          s.style.transform = `translate(${swayDir * (kind === 'comet' ? 24 : 14)}px, ${(Math.random() - 0.5) * 14}px)`;
+        }, 620);
+
+        setTimeout(() => {
+          clearInterval(driftTimer);
+          if (s.parentNode) s.remove();
+        }, kind === 'comet' ? 2100 : 2600);
+      };
+
+      spawnStar();
+      spawnStar();
+      activeTimer = setInterval(spawnStar, 740);
+    }
+
+    if (type === 'match') {
+      const pairCount = isBonusRound() ? 5 : 4;
+      const allPool = ['onigiri', 'bunny', 'frog', 'star', 'calico', 'lantern', 'saturn', 'taxi', 'soda', 'pretzel'];
+      const shuffledPool = [...allPool].sort(() => Math.random() - 0.5).slice(0, pairCount);
+      const deck = [...shuffledPool, ...shuffledPool].sort(() => Math.random() - 0.5);
+      let flippedIndices = [];
+      let matchedCount = 0;
+      let cleanStreak = 0;
+      let lockBoard = true;
+
+      stage.innerHTML = `
+        <div class="game-prompt">Match the ${pairCount} pairs <span id="clean-streak-label" style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--sage);"></span></div>
+        <div class="twist-badge">TWIST: Quick peek before cards flip</div>
+        <div class="match-grid ${pairCount === 5 ? 'five-pairs' : ''}" id="match-grid"></div>
+      `;
+
+      const grid = document.getElementById('match-grid');
+      const streakLabel = document.getElementById('clean-streak-label');
+      const cardEls = [];
+
+      const flipCardVisual = (card, showFace, id) => {
+        card.classList.add('flipping');
+        setTimeout(() => {
+          if (showFace) {
+            card.innerHTML = SPRITES[id].replace('width="60" height="60"', 'width="38" height="38"');
+          } else {
+            card.textContent = '•';
+          }
+          card.classList.remove('flipping');
+        }, 90);
+      };
+
+      deck.forEach((id, idx) => {
+        const card = document.createElement('button');
+        card.className = 'match-card';
+        card.innerHTML = SPRITES[id].replace('width="60" height="60"', 'width="38" height="38"');
+        cardEls.push(card);
+
+        card.addEventListener('click', (e) => {
+          if (lockBoard || card.classList.contains('revealed') || card.classList.contains('matched')) return;
+          card.classList.add('revealed');
+          flipCardVisual(card, true, id);
+          beep(520, 'sine', 0.1, 0, 0.07);
+          flippedIndices.push({ idx, id, el: card });
+
+          if (flippedIndices.length === 2) {
+            lockBoard = true;
+            const [a, b] = flippedIndices;
+            if (a.id === b.id) {
+              a.el.classList.add('matched');
+              b.el.classList.add('matched');
+              matchedCount++;
+              cleanStreak++;
+              if (cleanStreak >= 2 && streakLabel) {
+                streakLabel.textContent = `· ${cleanStreak}× clean`;
+              }
+              flippedIndices = [];
+              lockBoard = false;
+              beep(740, 'triangle', 0.14, 0, 0.09);
+              if (matchedCount === shuffledPool.length) {
+                if (cleanStreak >= pairCount) state.stars += 10;
+                awardQuest(90, e);
+                setTimeout(() => loadMiniGame('match'), 620);
+              }
+            } else {
+              cleanStreak = 0;
+              if (streakLabel) streakLabel.textContent = '';
+              setTimeout(() => {
+                a.el.classList.remove('revealed');
+                b.el.classList.remove('revealed');
+                flipCardVisual(a.el, false, a.id);
+                flipCardVisual(b.el, false, b.id);
+                flippedIndices = [];
+                lockBoard = false;
+              }, 580);
+            }
+          }
+        });
+        grid.appendChild(card);
+      });
+
+      setTimeout(() => {
+        cardEls.forEach(c => { c.textContent = '•'; });
+        lockBoard = false;
+      }, 650);
+    }
+  }
+
+  document.querySelectorAll('.quest-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.quest-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      loadMiniGame(tab.dataset.game);
+    });
+  });
+
+  document.querySelectorAll('.series-tab').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.series-tab').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      state.activeSeries = card.dataset.series;
+      saveState();
+      renderCapsulePile();
+      beep(500, 'sine', 0.1, 0, 0.08);
+    });
+  });
+
+  function rollCapsule() {
+    const pool = SERIES[state.activeSeries].items;
+    let rarity = 'R';
+
+    if (state.pity <= 1) {
+      rarity = Math.random() < 0.25 ? 'SSR' : 'SR';
+      state.pity = 5;
+    } else {
+      const r = Math.random() * 100;
+      if (r < 3) rarity = 'UR';
+      else if (r < 15) rarity = 'SSR';
+      else if (r < 40) rarity = 'SR';
+      else rarity = 'R';
+
+      if (rarity !== 'R') state.pity = 5;
+      else state.pity--;
+    }
+
+    const matching = pool.filter(x => x.rarity === rarity);
+    return matching[Math.floor(Math.random() * matching.length)];
+  }
+
+  function spinGacha(count, cost) {
+    if (state.stars < cost) return;
+    state.stars -= cost;
+    syncUI();
+
+    const crank = document.getElementById('crank-dial');
+    const dome = document.getElementById('dome-glass');
+    crank.classList.remove('turning');
+    dome.classList.remove('wobble');
+    void crank.offsetWidth;
+    crank.classList.add('turning');
+    beep(320, 'triangle', 0.14, 0, 0.08);
+
+    setTimeout(() => {
+      dome.classList.add('wobble');
+      beep(420, 'sine', 0.15, 0, 0.09);
+    }, 180);
+
+    setTimeout(() => {
+      const pulled = [];
+      for (let i = 0; i < count; i++) {
+        const toy = rollCapsule();
+        const isNew = !state.unlockedIds.includes(toy.id);
+        if (isNew) state.unlockedIds.push(toy.id);
+        pulled.push({ ...toy, isNew });
+        addToyToRoom(toy);
+      }
+
+      const names = pulled.map(p => `${p.name} (${p.rarity})`);
+      state.recentPulls = [...names, ...state.recentPulls].slice(0, 3);
+
+      saveState();
+      syncUI();
+
+      const weights = { R: 1, SR: 2, SSR: 3, UR: 4 };
+      const topPull = pulled.reduce((a, b) => weights[a.rarity] > weights[b.rarity] ? a : b);
+      playWinFanfare(topPull.rarity);
+
+      document.getElementById('loot-cards').innerHTML = pulled.map(item => {
+        const isFurn = item.type === 'furniture';
+        return `
+          <div class="loot-card ${item.rarity}">
+            ${item.isNew ? '<span class="new-pill">NEW</span>' : ''}
+            <span class="r-tag ${item.rarity}">${item.rarity}</span>
+            ${isFurn ? '<span class="furn-pill">FURNITURE</span>' : ''}
+            <div style="margin: 8px auto; width: ${isFurn ? 86 : 60}px; height: 60px; display:flex; align-items:center; justify-content:center;">${SPRITES[item.id]}</div>
+            <div style="font-weight: 700; font-size: 0.84rem;">${item.name}</div>
+            <div style="font-size: 0.72rem; color: var(--ink-muted); margin-top: 3px;">"${item.quotes[0]}"</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-heading').textContent =
+        topPull.rarity === 'UR' ? 'Secret rare pull' :
+        topPull.rarity === 'SSR' ? 'Super rare pull' : 'Capsule opened';
+
+      document.getElementById('loot-overlay').classList.add('show');
+    }, 620);
+  }
+
+  document.getElementById('btn-pull-1').addEventListener('click', () => spinGacha(1, 100));
+  document.getElementById('btn-pull-3').addEventListener('click', () => spinGacha(3, 270));
+  document.getElementById('btn-close-loot').addEventListener('click', () => {
+    document.getElementById('loot-overlay').classList.remove('show');
+  });
+
+  document.getElementById('dex-btn').addEventListener('click', () => {
+    renderMiniDexGrid();
+    document.getElementById('dex-overlay').classList.add('show');
+  });
+  document.getElementById('btn-close-dex').addEventListener('click', () => {
+    document.getElementById('dex-overlay').classList.remove('show');
+  });
+  document.getElementById('btn-reset-save').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    PREV_KEYS.forEach(k => localStorage.removeItem(k));
+    location.reload();
+  });
+
+  document.getElementById('sfx-btn').addEventListener('click', () => {
+    state.sfxOn = !state.sfxOn;
+    saveState();
+    syncUI();
+  });
+
+  loadState();
+  document.querySelectorAll('.series-tab').forEach(c => {
+    c.classList.toggle('active', c.dataset.series === state.activeSeries);
+  });
+  renderPosterIcon();
+  renderCapsulePile();
+  rebuildRoom();
+  loadMiniGame('mochi');
+</script>
+</body>
+</html>
